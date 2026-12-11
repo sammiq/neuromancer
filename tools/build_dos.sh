@@ -1,0 +1,63 @@
+#!/bin/sh
+# Build NEURO.EXE from source and compare it with the original.
+#
+# Inputs:  orig/dos/neuro.exe (user's own copy), src/, tools/MSC50, tools/MASM50
+# Outputs: work/build/NEURO.EXE (unpacked) and work/build/NEUROP.EXE (packed)
+#
+# Stage 0 (scaffold): every byte not yet reconstructed comes from the user's
+# own EXE via gen_blob_asm.py into work/build/BLOB.ASM (never committed).
+set -e
+root=$(cd "$(dirname "$0")/.." && pwd)
+b=$root/work/build
+msc=$root/tools/msc.sh
+mkdir -p "$b"
+
+[ -f "$root/work/dos/neuro_unp.exe" ] || "$root/tools/extract_dos.sh"
+
+# Compiler flags Interplay used (confirmed by byte-matching): small model,
+# optimise for size, no stack checks.
+CFLAGS="/c /AS /Os /Gs /Zl /Fa"
+
+# Compile reconstructed C to assembly listings (spliced into the scaffold).
+mkdir -p "$b/c"
+cd "$b/c"
+rm -f ./*.asm ./*.obj ./*.ASM ./*.C
+listings=""
+for src in "$root"/src/dos/*.c; do
+    [ -e "$src" ] || continue
+    base=$(basename "$src" .c | tr a-z A-Z)
+    cp "$src" "$base.C"
+    "$msc" cl $CFLAGS /IC:\\INCLUDE "$base.C" > "$base.log" 2>&1
+    lst=$(ls | grep -i "^$base.asm$" || true)
+    [ -n "$lst" ] || { cat "$base.log"; exit 1; }
+    listings="$listings $b/c/$lst"
+done
+
+python3 -I "$root/tools/scripts/gen_blob_asm.py" "$root/src/layout.json" \
+    "$root/src/dos/symbols.txt" "$root/work/dos/neuro_unp.exe" \
+    "$root/orig/dos/neuro.exe" "$b/BLOB.ASM" $listings
+
+cd "$b"
+rm -f blob.obj neuro.exe neurop.exe
+"$msc" masm /Mx BLOB.ASM\; > masm.log 2>&1 || { cat masm.log; exit 1; }
+grep -q ' 0 Severe' masm.log || { cat masm.log; exit 1; }
+"$msc" link /NOI /MAP BLOB.OBJ,NEURO.EXE,NEURO.MAP\; > link.log 2>&1
+[ -f neuro.exe ] || { cat link.log; exit 1; }
+
+# Interplay packed with the stand-alone EXEPACK.EXE (not LINK /E).
+"$msc" exepack NEURO.EXE NEUROP.EXE > exepack.log 2>&1
+# The shipped file has 0x006B in the MZ checksum word; EXEPACK writes 0 and it
+# is not a valid checksum, so it was set afterwards by some other tool.
+python3 -I -c '
+import sys
+p=sys.argv[1]; d=bytearray(open(p,"rb").read()); d[0x12:0x14]=b"\x6b\x00"; open(p,"wb").write(d)' neurop.exe
+
+echo "== load image vs unpacked original"
+python3 -I "$root/tools/scripts/cmpexe.py" neuro.exe "$root/work/dos/neuro_unp.exe" --ignore-tail
+echo "== packed EXE vs original"
+if cmp -s neurop.exe "$root/orig/dos/neuro.exe"; then
+    echo "IDENTICAL"
+else
+    echo "DIFFERENT: $(cmp -l neurop.exe "$root/orig/dos/neuro.exe" | wc -l) bytes"
+    exit 1
+fi

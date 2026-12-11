@@ -1,0 +1,14 @@
+# Symbols at their original addresses in NEURO.EXE.
+#   name  location  type  [size]
+# location: CS:off (_TEXT), DS:off (DGROUP), or SEGNAME:off (far segments)
+# type: NEAR/FAR for code, BYTE/WORD/DWORD for data.
+# A size marks a function whose original bytes are replaced by our source.
+
+# --- resource directory (resfind.c) ---
+_find_resource  CS:3043  NEAR  0x76
+_res_neuro1     DS:00A2  BYTE
+_res_neuro2     DS:081C  BYTE
+_cur_res        DS:A860  WORD
+
+# --- C library (MSC 5.0 SLIBCE) ---
+_stricmp        CS:F8A2  NEAR

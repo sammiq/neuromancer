@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------------------
+# Copyrighted material must never enter source control.
+# The repo holds only our own source and scripts; everything else is
+# produced locally from disk images the user owns.
+# ---------------------------------------------------------------------------
+
+# Original game disk images and files
+/orig/
+
+# Microsoft C 5.0 and MASM 5.0 toolchains (both letter cases, since git is
+# case-sensitive on Linux)
+/tools/MSC50/
+/tools/msc50/
+/tools/MASM50/
+/tools/masm50/
+/tools/C500/
+/tools/c500/
+
+# Anything extracted or derived from the game: unpacked EXE, resources, text
+/work/
+
+# Safety net: never commit disk images, archives or binaries anywhere,
+# whatever directory they end up in
+*.[dD]64
+*.[aA][dD][fF]
+*.[iI][mM][dD]
+*.[iI][mM][gG]
+*.7[zZ]
+*.[zZ][iI][pP]
+*.[eE][xX][eE]
+*.[cC][oO][mM]
+*.[dD][aA][tT]
+*.[lL][iI][bB]
+*.[oO][bB][jJ]
+*.[bB][iI][nN]
+*.[pP][rR][gG]
+*.[bB][iI][hH]
+*.[pP][iI][cC]
+*.[aA][nN][hH]
+*.[iI][mM][hH]
+*.[tT][xX][hH]
+*.[sS][aA][vV]
+*.[nN][mM][cC]
+*.[mM][aA][pP]
+*.[pP][dD][fF]
+
+# Python bytecode
+__pycache__/
+*.pyc
