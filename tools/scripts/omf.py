@@ -12,9 +12,20 @@ class Segment:
         self.name, self.cls, self.length = name, cls, length
         self.data = bytearray(length)
         self.fixed = bytearray(length)  # 1 where a fixup patches the byte
+        self.fixups = []
 
     def __repr__(self):
         return f"Segment({self.name},{self.cls},{self.length:#x})"
+
+
+class Fixup:
+    """kind: OMF location type (1=offset16, 2=segment, 3=far ptr, 9=offset16
+    loader-resolved); tkind: seg/group/ext/frame; target: Segment, group
+    name, extern name or frame number."""
+    def __init__(self, loc, kind, seg_rel, tkind, target, disp, fmethod, fidx):
+        self.loc, self.kind, self.seg_rel = loc, kind, seg_rel
+        self.tkind, self.target, self.disp = tkind, target, disp
+        self.fmethod, self.fidx = fmethod, fidx
 
 
 class Module:
@@ -24,6 +35,7 @@ class Module:
         self.groups = []
         self.publics = {}    # name -> (segment, offset)
         self.externs = []
+        self.communals = []
 
 
 def _index(b, p):
@@ -76,6 +88,7 @@ def _read_module(b, start):
     lnames = [None]
     segs = [None]
     last = None  # (segment, offset) of the previous LEDATA/LIDATA
+    frame_threads, target_threads = {}, {}
     p = start
     while True:
         t = b[p]
@@ -125,6 +138,17 @@ def _read_module(b, start):
                 n, q = _name(body, q)
                 _, q = _index(body, q)
                 m.externs.append(n)
+        elif t in (0xB0, 0xB8):  # COMDEF / LCOMDEF: communal variables are externs too
+            q = 0
+            while q < len(body):
+                n, q = _name(body, q)
+                _, q = _index(body, q)
+                dtype = body[q]
+                q += 1
+                for _ in range(2 if dtype == 0x61 else 1):
+                    q = _skip_comdef_len(body, q)
+                m.externs.append(n)
+                m.communals.append(n)
         elif t == 0xA0:  # LEDATA
             si, q = _index(body, 0)
             off = struct.unpack_from("<H", body, q)[0]
@@ -139,36 +163,77 @@ def _read_module(b, start):
             s = segs[si]
             s.data[off:off + len(data)] = data
             last = (s, off)
-        elif t == 0x9C:  # FIXUPP: mark fixup locations of the last data record
+        elif t == 0x9C:  # FIXUPP
             q = 0
             while q < len(body):
                 c = body[q]
                 if c & 0x80:
-                    loc = ((c & 3) << 8) | body[q + 1]
+                    seg_rel = (c >> 6) & 1
                     kind = (c >> 2) & 0xF
-                    q += 2
-                    fd = body[q]
-                    q += 1
-                    if not fd & 0x80 and ((fd >> 4) & 7) < 3:
-                        _, q = _index(body, q)
-                    if not fd & 0x08 and (fd & 3) < 3:
-                        _, q = _index(body, q)
-                    if not fd & 0x04:
+                    loc = ((c & 3) << 8) | body[q + 1]
+                    fd = body[q + 2]
+                    q += 3
+                    if fd & 0x80:
+                        fmethod, fidx = frame_threads[(fd >> 4) & 3]
+                    else:
+                        fmethod, fidx = (fd >> 4) & 7, None
+                        if fmethod < 3:
+                            fidx, q = _index(body, q)
+                    if fd & 0x08:
+                        tmethod, tidx = target_threads[fd & 3]
+                        tmethod = (tmethod & 3) | (fd & 4)
+                    else:
+                        tmethod, tidx = fd & 7, None
+                        if (tmethod & 3) < 3:
+                            tidx, q = _index(body, q)
+                        else:
+                            tidx = struct.unpack_from("<H", body, q)[0]
+                            q += 2
+                    disp = 0
+                    if not tmethod & 4:
+                        disp = struct.unpack_from("<H", body, q)[0]
                         q += 2
-                    width = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2}.get(kind, 2)
+                    width = {0: 1, 1: 2, 2: 2, 3: 4, 4: 1, 5: 2, 9: 2, 13: 2}.get(kind, 2)
                     if last:
-                        s, base = last
+                        sg, base = last
                         for i in range(width):
-                            if base + loc + i < len(s.fixed):
-                                s.fixed[base + loc + i] = 1
+                            if base + loc + i < len(sg.fixed):
+                                sg.fixed[base + loc + i] = 1
+                        tkind = ("seg", "group", "ext", "frame")[tmethod & 3]
+                        if tkind == "seg":
+                            target = segs[tidx]
+                        elif tkind == "group":
+                            target = m.groups[tidx - 1]
+                        elif tkind == "ext":
+                            target = m.externs[tidx - 1]
+                        else:
+                            target = tidx
+                        sg.fixups.append(Fixup(base + loc, kind, seg_rel, tkind, target, disp,
+                                               fmethod, fidx))
                 else:  # THREAD subrecord
+                    is_frame = c & 0x40
                     method = (c >> 2) & 7
+                    num = c & 3
                     q += 1
-                    if not (c & 0x40) or method < 3:
+                    idx = None
+                    if is_frame:
                         if method < 3:
-                            _, q = _index(body, q)
+                            idx, q = _index(body, q)
+                        frame_threads[num] = (method, idx)
+                    else:
+                        if (method & 3) < 3:
+                            idx, q = _index(body, q)
+                        else:
+                            idx = struct.unpack_from("<H", body, q)[0]
+                            q += 2
+                        target_threads[num] = (method, idx)
         elif t in (0x8A, 0x8B):
             return m, p
+
+
+def _skip_comdef_len(b, q):
+    v = b[q]
+    return q + {0x81: 3, 0x84: 4, 0x88: 5}.get(v, 1)
 
 
 def _expand_lidata(b, q):

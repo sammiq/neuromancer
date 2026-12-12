@@ -1,0 +1,92 @@
+/* cflags: /Zi */
+/* Entering a room: CS:0480-05F5.  Names are provisional; the odd local
+ * names give the original frame layout (MSC 5.0 orders locals by a hash
+ * of their names). */
+
+struct obj {            /* 7 bytes, unpadded */
+    char room;
+    char kind;
+    char state;
+    char val[2];        /* an int */
+    char pad[2];
+};
+
+extern void free_layer(int);
+extern void flush_cursor(void);
+extern void enter_room(void);
+extern void blank_panel(void);
+extern void panel_full_screen(void);
+extern void room_init(int);
+extern int room_event();
+extern void *memset(void *, int, unsigned);
+
+extern char cur_room;
+extern char mouse_centre;
+extern int clock_stopped;
+extern char give_flag;
+extern char give_pending;
+extern int give_id;
+extern long give_amount;
+extern int walk_locked;
+extern char cur_soft;
+extern int last_key;
+extern int walk_dir;
+extern int cur_dir;
+extern int walk_pause;
+extern int next_room;
+extern int slot_items[4];
+extern struct obj room_objs[];
+
+void go_room(int n)
+{
+    char cf;
+    struct obj *pi;
+    int i;
+
+    if (cur_room >= 0 && !mouse_centre)
+        room_event(3);
+    mouse_centre = 0;
+    free_layer(4);
+    flush_cursor();
+    clock_stopped = 0;
+    give_flag = -1;
+    give_pending = -1;
+    give_id = -1;
+    give_amount = -1;
+    walk_locked = 0;
+    cur_soft = -1;
+    last_key = 0;
+    walk_dir = -1;
+    memset(slot_items, -1, 8);
+    room_init(cur_room = next_room);
+    room_event(0, next_room);
+    for (i = 0, pi = room_objs; cf = pi->room, cf != -1; pi++, i++)
+        if (cf == next_room) {
+            if (pi->state == -1) {
+                pi->state = 0;
+                *(int *)pi->val = room_event(4, pi->kind & 3, 0);
+            }
+            slot_items[pi->kind & 3] = i;
+        }
+    if (next_room == 9 || next_room == 0x1b)
+        ;
+    else
+        enter_room();
+    blank_panel();
+    room_event(1);
+    flush_cursor();
+    panel_full_screen();
+    room_event(5);
+    cur_dir = -1;
+    walk_pause = 10;
+}
+
+/* Forget the objects in the current room's slots. */
+void clear_slots(void)
+{
+    int i;
+
+    for (i = 0; i != 4; i++)
+        if (slot_items[i] != -1)
+            room_objs[slot_items[i]].state = -1;
+}

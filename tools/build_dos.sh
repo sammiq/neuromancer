@@ -15,8 +15,9 @@ mkdir -p "$b"
 [ -f "$root/work/dos/neuro_unp.exe" ] || "$root/tools/extract_dos.sh"
 
 # Compiler flags Interplay used (confirmed by byte-matching): small model,
-# optimise for size, no stack checks.
-CFLAGS="/c /AS /Os /Gs /Zl /Fa"
+# no stack checks.  Optimisation differs per original source file, so each
+# .c file names its own switches on a "/* cflags: ... */" first line.
+CFLAGS="/c /AS /Gs /Zl /Fa"
 
 # Compile reconstructed C to assembly listings (spliced into the scaffold).
 mkdir -p "$b/c"
@@ -27,14 +28,16 @@ for src in "$root"/src/dos/*.c; do
     [ -e "$src" ] || continue
     base=$(basename "$src" .c | tr a-z A-Z)
     cp "$src" "$base.C"
-    "$msc" cl $CFLAGS /IC:\\INCLUDE "$base.C" > "$base.log" 2>&1
+    extra=$(sed -n '1s|^/\* cflags: *\(.*[^ ]\) *\*/$|\1|p' "$src")
+    [ -n "$extra" ] || { echo "$src: first line must be /* cflags: ... */"; exit 1; }
+    "$msc" cl $CFLAGS $extra /IC:\\INCLUDE "$base.C" > "$base.log" 2>&1
     lst=$(ls | grep -i "^$base.asm$" || true)
     [ -n "$lst" ] || { cat "$base.log"; exit 1; }
     listings="$listings $b/c/$lst"
 done
 
 python3 -I "$root/tools/scripts/gen_blob_asm.py" "$root/src/layout.json" \
-    "$root/src/dos/symbols.txt" "$root/work/dos/neuro_unp.exe" \
+    "$root/src/dos" "$root/work/dos/neuro_unp.exe" \
     "$root/orig/dos/neuro.exe" "$b/BLOB.ASM" $listings
 
 cd "$b"

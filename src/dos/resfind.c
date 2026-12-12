@@ -1,3 +1,4 @@
+/* cflags: /Os */
 /* Resource directory lookup (NEURO.EXE _TEXT:3043). */
 #include <string.h>
 

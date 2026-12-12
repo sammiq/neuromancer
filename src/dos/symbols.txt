@@ -3,6 +3,165 @@
 # location: CS:off (_TEXT), DS:off (DGROUP), or SEGNAME:off (far segments)
 # type: NEAR/FAR for code, BYTE/WORD/DWORD for data.
 # A size marks a function whose original bytes are replaced by our source.
+# Size "unmatched": the function is compiled from our source (other code in
+# its file needs it there) but its original bytes are kept.
+
+# --- start-up and main loop (main.c) ---
+_main             CS:0010  NEAR  0x37F
+_main_loop        CS:038F  NEAR  0x58
+_init_tables      CS:24F8  NEAR  0x58
+_missing_files    DS:151A  WORD
+_cur_drive        DS:151C  WORD
+_res_file1        DS:51EA  BYTE
+_res_file2        DS:51F5  BYTE
+_hook_int24       CS:DC87  NEAR
+_unhook_int24     CS:DCB5  NEAR
+_set_video_mode   CS:DC5E  NEAR
+_restore_int1b    CS:DC50  NEAR
+_file_skip        CS:DA66  NEAR
+_sound_stop       SEG_1037:003F  FAR
+_save_end         DS:4CD1  BYTE
+_save_area        DS:3B94  BYTE
+_save_area_end    DS:3D0A  BYTE
+_panel_flag       DS:4CCD  BYTE
+_text_head        SEG_10D5:0000  BYTE
+segof__text_head  DS:5324  WORD
+_save_name        DS:52C1  BYTE
+_msg_save_err     DS:52CE  BYTE
+_load_name        DS:5317  BYTE
+_load_file        CS:27DA  NEAR  0x6C
+_save_file        CS:2846  NEAR  0x2E
+_res_error        DS:1518  WORD
+_load_menu        CS:2BD3  NEAR  0xBA
+_layers_init      CS:CF48  NEAR
+_video_init       CS:DC2A  NEAR
+_set_palette      CS:DBA4  NEAR
+_setup_screen     CS:DCE2  NEAR
+_sound_init       SEG_1037:000A  FAR
+_xlat_tbl         DS:8D04  BYTE
+_video_mode       DS:4CD4  WORD
+_drv_names        DS:0042  WORD
+_gfx_init         DS:A862  DWORD
+_drv_blob         SEG_18B5:0002  BYTE
+_restart_jb       DS:A848  WORD
+_cyber_jb         DS:A89C  WORD
+_cfg_name         DS:505E  BYTE
+_res_cursor       DS:506A  BYTE
+_res_screen       DS:5076  BYTE
+_res_tails        DS:5080  BYTE
+_res_frame        DS:508C  BYTE
+_msg_new          DS:5098  BYTE
+_msg_name         DS:50A2  BYTE
+
+# --- starting play (newgame.c) ---
+_new_game         CS:03E8  NEAR  0x1F
+_res_room_screen  DS:50AE  BYTE
+_room_frame       SEG_3BD8:000A  BYTE
+
+# --- entering a room (room.c) ---
+_clear_slots      CS:05B8  NEAR  0x3D
+_room_init        CS:25C2  NEAR  0x35
+_cur_room         DS:004C  BYTE
+_give_flag        DS:4BBE  BYTE
+_room_objs        DS:3F85  BYTE
+
+# --- room code (roomcode.c) ---
+_room_event       CS:05F6  NEAR  0xAE
+_room_call        CS:06A4  NEAR  0x19
+_room_text        CS:06BD  NEAR  0x78
+_room_enter       CS:0735  NEAR  0x326
+_obj_say          CS:0A5B  NEAR  0x74
+_enter_cmd        CS:0ACF  NEAR  0x100
+_type_line        CS:1589  NEAR  0xC2
+_inv_check2       CS:155A  NEAR  0x2F
+_inv_list         DS:A910  BYTE
+_find_word        CS:1689  NEAR  0x4A
+_search_text      CS:16D3  NEAR  0x1EC
+_search_rank      DS:4C44  BYTE
+_msg_search_date  DS:5132  BYTE
+_msg_search_body  DS:5144  BYTE
+_msg_search_ask0  DS:5158  BYTE
+_msg_search_ask1  DS:5172  BYTE
+_trade_menu       CS:18BF  NEAR  0x1E5
+_trade_stock      DS:4C33  BYTE
+_trade_held       DS:4C4F  BYTE
+_trade_price      DS:0056  BYTE
+_trade_item       DS:0058  BYTE
+_trade_total      DS:4C2F  WORD
+_trade_flag       DS:4C2B  WORD
+_msg_trade        DS:518C  BYTE
+_fmt_trade_n      DS:5192  BYTE
+_fmt_trade_price  DS:5196  BYTE
+_settle_menu      CS:1AA4  NEAR  0x1BE
+_trade_paid       DS:4C31  WORD
+_fmt_settle_total DS:519A  BYTE
+_fmt_settle_paid  DS:519E  BYTE
+_fmt_settle_due   DS:51A4  BYTE
+_is_number        CS:1C62  NEAR  0x2C
+_bank_open        CS:1C8E  NEAR  0x91
+_bank_show        CS:1D1F  NEAR  0x65
+_fmt_bank_cash    DS:51A8  BYTE
+_fmt_bank_saved   DS:51AC  BYTE
+_acct_withdraw    CS:1D84  NEAR  0x6F
+_acct_deposit     CS:1DF3  NEAR  0x6F
+_show_res_text    CS:1E62  NEAR  0x7B
+_list_header_a    CS:1EDD  NEAR  0x17
+_list_line_a      CS:1EF4  NEAR  0x16
+_list_header_b    CS:1F0A  NEAR  0x17
+_list_line_b      CS:1F21  NEAR  0x17
+_list_header      CS:1F38  NEAR  0x7D
+_list_line        CS:1FB5  NEAR  0xB0
+_text_save        SEG_20ED:7532  BYTE
+_inv_entries      DS:65F6  WORD
+_fmt_res_name     DS:51B0  BYTE
+_msg_list_a       DS:51BE  BYTE
+_msg_list_b       DS:51C4  BYTE
+_msg_list_exit    DS:51CA  BYTE
+_msg_list_more    DS:51D0  BYTE
+_fmt_inv_line     DS:51D6  BYTE
+_fmt_inv_item     DS:51E4  BYTE
+_anim_set         CS:220B  NEAR  0x17
+_anim_start       CS:2142  NEAR  0xC9
+_anims            DS:6A42  BYTE
+_anim_count       DS:005A  WORD
+_anim_delay       DS:005C  WORD
+_anim_state       DS:A54C  WORD
+_anim_data        SEG_4002:0488  WORD
+_room_pic         CS:25F7  NEAR  0xD4
+_site_result      DS:4C82  WORD
+_acct0            DS:4C4B  DWORD
+_acct1            DS:4C47  DWORD
+_xfer_amount      DS:65F2  DWORD
+_xfer_total       DS:4C8E  DWORD
+_bonus_given      DS:4C45  BYTE
+_tries            DS:4C3C  BYTE
+_menu_pick        DS:4C3B  BYTE
+_rank             DS:4C3D  BYTE
+_msg_level_try    DS:50D4  BYTE
+_msg_level_ok     DS:50E2  BYTE
+_msg_level_fail   DS:50F4  BYTE
+_fmt_amount       DS:5108  BYTE
+_fmt_price        DS:510C  BYTE
+_fmt_cost         DS:5110  BYTE
+_msg_bad_site     DS:5114  BYTE
+_text_mode        DS:8CDC  WORD
+_text_col         DS:6A40  WORD
+_text_row         DS:6A7A  WORD
+_script_cmp       CS:DAA1  NEAR
+_script_test      CS:DAD4  NEAR
+_say_tbl          DS:4C7C  WORD
+_msg_bad_script   DS:50C4  BYTE
+_anim_tick        CS:2222  NEAR  0xFC
+_anim_draw        CS:231E  NEAR  0xDA
+_anim_last        DS:005E  DWORD
+_unpack_pic       CS:2874  NEAR  0x91
+_read_chunk       CS:2905  FAR   0x22
+_room_buf         DS:A8E8  WORD
+_room_tbl         DS:407B  BYTE
+_room_slots       DS:A900  BYTE
+_visited          DS:004E  BYTE
+_msg_bad_op       DS:50B8  BYTE
+_msg_room_end     DS:50C2  BYTE
 
 # --- resource directory (resfind.c) ---
 _find_resource  CS:3043  NEAR  0x76
@@ -10,5 +169,824 @@ _res_neuro1     DS:00A2  BYTE
 _res_neuro2     DS:081C  BYTE
 _cur_res        DS:A860  WORD
 
-# --- C library (MSC 5.0 SLIBCE) ---
-_stricmp        CS:F8A2  NEAR
+# C library symbols are in symbols_lib.txt (generated by tools/scripts/gen_libsyms.py).
+
+# --- input and game clock (input.c) ---
+_get_key_event    CS:30BA  NEAR  0x51
+_get_menu_event   CS:310B  NEAR  0x51
+_poll_input       CS:315C  NEAR  0x143
+_wait_input       CS:329F  NEAR  0x1E
+_wait_release     CS:32BD  NEAR  0x2C
+_update_mouse     CS:32E9  NEAR  0x50
+_wait_menu_event  CS:3339  NEAR  0x35
+_sound_event      CS:336E  FAR   0x20
+_paused           DS:1516  WORD
+_last_key         DS:1E34  WORD
+_sound_on         DS:1E36  WORD
+_mouse_x          DS:1E38  WORD
+_mouse_y          DS:1E3A  WORD
+_last_tick        DS:1E3C  DWORD
+_clock_tick       DS:1E40  DWORD
+_clock_minutes    DS:4BC6  WORD
+_clock_hours      DS:4BC8  BYTE
+_clock_day        DS:4BC9  BYTE
+_mouse_centre     DS:4BCC  BYTE
+_clock_flag       DS:4C10  BYTE
+_player_dead      DS:4C1B  WORD
+_clock_counter    DS:4C38  WORD
+_clock_event      DS:4C5C  BYTE
+_health_drain     DS:4C6B  WORD
+_drain_timer      DS:4C78  DWORD
+_health_max       DS:4C87  WORD
+_health           DS:4C9F  WORD
+_clock_stopped    DS:4CC3  WORD
+_mouse_present    DS:4CD2  WORD
+_shift_state      DS:A526  WORD
+_mouse_buttons    DS:A59A  BYTE
+_busy             DS:A866  WORD
+
+# --- routines input.c calls (not yet reconstructed) ---
+_update_timers    CS:CD9D  NEAR  0x1AA
+_stub_cf47        CS:CF47  NEAR  0x1
+_status_tick      DS:6A08  DWORD
+_tm_fmt0          DS:62D2  BYTE
+_tm_fmt1          DS:62D8  BYTE
+_tm_fmt2          DS:62DC  BYTE
+_draw_cursor      CS:D02D  NEAR
+_flush_cursor     CS:D0B2  NEAR
+_poll_mouse       CS:DBF1  NEAR
+_bios_ticks       CS:DC16  NEAR
+_key_waiting      CS:DC1F  NEAR
+_sound_play       SEG_1037:02C2  FAR
+
+# --- text message windows (textwin.c) ---
+_message_key      CS:338E  NEAR  0x72
+_message_window   CS:3400  NEAR  0x14
+_message_wait     CS:3414  NEAR  0x1A
+_text_window      CS:342E  NEAR  0x6F
+_show_lines       CS:349D  NEAR  0x11
+_text_lines       DS:6A7C  BYTE
+
+# --- routines textwin.c calls (not yet reconstructed) ---
+_start_delay      CS:3A60  NEAR  0x1D
+_delay_done       CS:3A7D  NEAR  0x21
+_wrap_start       SEG_0FD0:000C  FAR
+_wrap_next        SEG_0FD0:002F  FAR
+
+# --- walking (walk.c) ---
+_read_walk_key    CS:34AE  NEAR  0x7E
+_is_walk_key      CS:352C  NEAR  0x47
+_walk_update      CS:3573  NEAR  0x9F
+_walk_step        CS:3612  NEAR  0xB6
+_clamp_step       CS:36C8  NEAR  0x90
+_enter_room       CS:3758  NEAR  0x16B
+_load_walk        CS:38C3  NEAR  0x9B
+_at_exit          CS:395E  NEAR  0xD2
+_walk_locked      DS:152C  WORD
+_walk_dir         DS:1E44  WORD
+_cur_dir          DS:1E46  WORD
+_walk_step_no     DS:1E48  WORD
+_walk_enter       DS:1E4A  WORD
+_walk_anim        DS:1F8C  WORD
+_walk_frames      DS:1F94  WORD
+_walk_geom_res    DS:538E  BYTE
+_walk_anim_res    DS:539A  BYTE
+_next_room        DS:4CA1  WORD
+_player_x         DS:4CA3  WORD
+_player_y         DS:4CA5  WORD
+_exit_rects       DS:8CEE  BYTE
+_walk_pause       DS:A524  WORD
+_room_info        DS:A642  WORD
+_walk_time        DS:A85C  DWORD
+_room_ymin        DS:A8AE  BYTE
+_room_xmax        DS:A8AF  BYTE
+_room_ymax        DS:A8B0  BYTE
+_room_xmin        DS:A8B1  BYTE
+_walk_images      SEG_2C8F:0002  BYTE
+_room_geoms       SEG_4002:0000  BYTE
+
+# --- routines walk.c calls (not yet reconstructed) ---
+_go_room          CS:0480  NEAR  0x138
+_load_bank        CS:23F8  NEAR  0xFF
+_nib_tbl0         DS:0062  BYTE
+_nib_tbl1         DS:0082  BYTE
+_nib_idx0         DS:C948  BYTE
+_nib_idx1         DS:C958  BYTE
+_load_resource    CS:2550  NEAR  0x72
+_res_open         CS:2E84  NEAR  0xC1
+_disk_ok          CS:2F45  NEAR  0x63
+_ask_disk         CS:2FA8  NEAR  0x9B
+_disk_req         DS:151E  WORD
+_fmt_no_res       DS:5326  BYTE
+_fmt_path1        DS:533C  BYTE
+_fmt_path2        DS:534B  BYTE
+_msg_disk0        DS:535A  BYTE
+_msg_disk1        DS:5366  BYTE
+_msg_disk2        DS:5373  BYTE
+_msg_disk3        DS:5382  BYTE
+_res_handle       DS:65F8  WORD
+_unpack_init      SEG_0FF5:000A  FAR
+_unpack_file      SEG_0FF5:0161  FAR
+_res_name_a       DS:5200  BYTE
+_res_name_b       DS:5205  BYTE
+_fmt_room_res     DS:520A  BYTE
+_fmt_pic_res      DS:5212  BYTE
+_fmt_anim_res     DS:521A  BYTE
+_load_anim        CS:26CB  NEAR  0x10F
+_place_sprite     CS:CF5B  NEAR
+_draw_sprite      CS:CFD9  NEAR
+
+# --- tick delays (delay.c) ---
+_delay            CS:3A30  NEAR  0x30
+_delay_end        DS:1F9C  DWORD
+
+# --- window stack (window.c) ---
+_open_win         CS:3A9E  NEAR  0x1B7
+_windows          DS:65FA  BYTE
+_win_layer        DS:4CCF  WORD
+_win_default_buf  SEG_20ED:0002  BYTE
+
+_win_print_at     CS:3C55  NEAR  0x19
+_win_print_new    CS:3C6E  NEAR  0x1A
+_win_print        CS:3C88  NEAR  0x227
+_win_putc         CS:3EAF  NEAR  0x28
+_win_draw_frame   CS:3ED7  NEAR  0x43
+_win_wipe         CS:3F1A  NEAR  0x7B
+_win_blank_line   CS:3F95  NEAR  0x50
+_win_refresh      CS:3FE5  NEAR  0x35
+_input_line       CS:401A  NEAR  0xC9
+_win_add_region   CS:40E3  NEAR  0x97
+_menu_key_event   CS:417A  NEAR  0x139
+_clear_regions    CS:42B3  NEAR  0x9
+_track_region     CS:42BC  NEAR  0x89
+_invert_region    CS:4345  NEAR  0xEA
+_win_set_clip     CS:442F  NEAR  0x39
+_close_win        CS:4468  NEAR  0xAB
+_draw_frame       CS:4513  NEAR  0x284
+_save_windows     CS:4797  NEAR  0x2B
+_load_windows     CS:47C2  NEAR  0x2C
+_frame_left       DS:53A6  BYTE
+_frame_right      DS:53A8  BYTE
+_frame_line       DS:C8E8  BYTE
+_frame_corner     DS:CB6C  BYTE
+_screen_save      SEG_2B2E:0012  BYTE
+_scroll_speed     DS:1FA0  WORD
+_win_lines        DS:6982  WORD
+
+# --- routines window.c calls (not yet reconstructed) ---
+_is_text_char     CS:164B  NEAR  0x3E
+_free_layer       CS:D087  NEAR
+_show_layer       CS:D09D  NEAR
+_show_rect_pic    CS:D11E  NEAR
+_show_rect        CS:D158  NEAR
+_scroll_up        CS:D7C5  NEAR
+_file_read        CS:DA79  NEAR
+_file_write       CS:DA8D  NEAR
+_draw_text        CS:DB0B  NEAR
+
+# --- screen panels (panel.c) ---
+_open_window      CS:47EE  NEAR  0x304
+_panel_reset_regions CS:4AF2  NEAR  0x29
+_panel_add_region CS:4B1B  NEAR  0x94
+_panel_set_cursor CS:4BAF  NEAR  0x2B
+_draw_lines       CS:4BDA  NEAR  0x40E
+_panel_putc       CS:4FE8  NEAR  0x75
+_panel_scroll     CS:505D  NEAR  0x124
+_panel_blank      CS:5181  NEAR  0xE4
+_panel_show       CS:5265  NEAR  0x55
+_key_event        CS:52BA  NEAR  0x143
+_close_window     CS:53FD  NEAR  0x76
+_pick_region      CS:5473  NEAR  0x89
+_flash_region     CS:54FC  NEAR  0xEA
+_panel_frame      CS:55E6  NEAR  0x69
+_pad_line         CS:564F  NEAR  0x42
+_bad_window       CS:5691  NEAR  0x17
+_mouse_in_region  CS:56A8  NEAR  0x2C
+_panel_full_screen CS:56D4  NEAR  0x75
+_flash_first_region CS:5749  NEAR  0x54
+_save_panels      CS:579D  NEAR  0x2B
+_load_panels      CS:57C8  NEAR  0x2B
+_room_click       CS:57F3  NEAR  0x5E
+_wide_begin       CS:5851  NEAR  0x36
+_wide_end         CS:5887  NEAR  0x3B
+_no_tail          DS:4CC1  WORD
+_panel_stack      DS:A59E  BYTE
+_panel            DS:C91E  BYTE
+_full_screen      SEG_1919:0002  BYTE
+_think_tail_left  SEG_3BB2:0002  BYTE
+_think_tail_right SEG_3BB2:0070  BYTE
+_say_tail_left    SEG_3BB2:00DE  BYTE
+_say_tail_right   SEG_3BB2:01A4  BYTE
+_panel_buf        SEG_2B2E:000A  BYTE
+
+# --- routines panel.c calls (not yet reconstructed) ---
+_bad_window_msg   DS:53AA  BYTE
+_screen_regions   DS:1FA2  BYTE
+_inv_check        CS:152B  NEAR  0x2F
+_quit_game        CS:2E65  NEAR  0x1F
+_text_font        DS:CBEC  DWORD
+_saved_font       DS:C968  DWORD
+_wide_font        DS:A616  DWORD
+_cursor_sprite    SEG_1900:0002  BYTE
+
+# --- options panel (options.c) ---
+_options_menu     CS:58C2  NEAR  0xD0
+_check_code       CS:5992  NEAR  0x1DB
+_options_none     CS:5B6D  NEAR
+_show_info        CS:5B6E  NEAR  0x59
+_bank_menu        CS:5BC7  NEAR  0x136
+_bank_settle      CS:5CFD  NEAR  0x8C
+_bank_deposit     CS:5D89  NEAR  0x11
+_bank_withdraw    CS:5D9A  NEAR  0x11
+_bank_move        CS:5DAB  NEAR  0x10F
+_bank_ask         DS:5594  BYTE
+_bank_history     CS:5EBA  NEAR  0x11D
+_history_title    DS:55A8  BYTE
+_history_kind0    DS:55E6  BYTE
+_history_kind1    DS:55EE  BYTE
+_history_kind2    DS:55F8  BYTE
+_history_kind3    DS:5604  BYTE
+_history_fmt      DS:560A  BYTE
+_date_fmt         DS:5618  BYTE
+_date_buf         DS:69A4  BYTE
+_date_string      CS:60F4  FAR   0x73
+_bank_title       DS:54D6  BYTE
+_bank_heading     DS:558A  BYTE
+_bank_fmt1        DS:558C  BYTE
+_bank_fmt2        DS:5590  BYTE
+_bank_regions     DS:2176  BYTE
+_bank_due         DS:4C40  WORD
+_bank_balance     DS:4C89  DWORD
+_bank_log_pos     DS:4C8D  BYTE
+_bank_log         DS:4CA9  BYTE
+_browse_entries   CS:6167  NEAR  0xE4
+_pick_list        CS:634B  NEAR  0x2CC
+_list_fmt0        DS:5664  BYTE
+_list_fmt1        DS:5670  BYTE
+_list_more0       DS:5684  BYTE
+_list_more1       DS:568A  BYTE
+_alt_text         DS:4C94  BYTE
+_list_exit_region DS:21A6  BYTE
+_list_more_region DS:21B2  BYTE
+_far_strcpy       CS:6617  NEAR  0x1F
+_far_memcpy       CS:6636  NEAR  0x27
+_list_entries     CS:624B  NEAR  0x100
+_browse_res       DS:5628  BYTE
+_browse_title     DS:5632  BYTE
+_browse_fmt       DS:565E  BYTE
+_entries          SEG_1069:0000  BYTE
+_database_menu    CS:665D  NEAR  0xA9
+_browse_others    CS:6706  NEAR  0xAA
+_enter_names      CS:67B0  NEAR  0x169
+_input_text       CS:6919  NEAR  0x2C6
+_str_match        CS:CCE0  NEAR  0x85
+_names_title      DS:570C  BYTE
+_names_prompt     DS:5744  BYTE
+_names_regions    DS:21E2  BYTE
+_names_key1       DS:575C  BYTE
+_names_key2       DS:5766  BYTE
+_first_name       DS:69AE  BYTE
+_names_bonus      DS:4C21  WORD
+_database_title   DS:5690  BYTE
+_database_regions DS:21BE  BYTE
+_others_res       DS:56D2  BYTE
+_others_title     DS:56DE  BYTE
+_nth_string       CS:7BBD  NEAR  0x30
+_input_number     CS:5FD7  NEAR  0x11D
+_input_buf        DS:6984  BYTE
+_options_title    DS:53C0  BYTE
+_check_res        DS:544A  BYTE
+_check_prompt     DS:5458  BYTE
+_check_ask        DS:5474  BYTE
+_check_wait       DS:548E  BYTE
+_check_wrong      DS:54A2  BYTE
+_check_right      DS:54B6  BYTE
+_info_res         DS:54CA  BYTE
+_check_shift      DS:2056  BYTE
+_check_row        DS:2066  BYTE
+_check_codes      DS:2076  BYTE
+_options_regions  DS:201A  BYTE
+
+# --- inventory panel (inventory.c) ---
+_inventory_menu   CS:6BE0  NEAR  0x293
+_pick_item        CS:6E73  NEAR  0x2D5
+_add_item         CS:7148  NEAR  0x8D
+_count_items      CS:71D5  NEAR  0x45
+_has_item         CS:721A  NEAR  0x4A
+_remove_item      CS:7264  NEAR  0x4A
+_item_flags       DS:475B  BYTE
+_slot_limit       DS:2201  BYTE
+_item_names       DS:4469  BYTE
+_name_buf         DS:69BC  BYTE
+_cash_name_fmt    DS:581E  BYTE
+_sure_fmt0        DS:582A  BYTE
+_sure_fmt1        DS:5832  BYTE
+_sure_prompt      DS:5836  BYTE
+_sure_regions     DS:2236  BYTE
+_give_cash_title  DS:584A  BYTE
+_give_cash_fmt    DS:585A  BYTE
+_give_title       DS:5866  BYTE
+_give_id          DS:4BC0  WORD
+_give_amount      DS:4BC2  DWORD
+_give_pending     DS:4BBF  BYTE
+_pick_title0      DS:57C0  BYTE
+_pick_title1      DS:57C6  BYTE
+_pick_cash_fmt    DS:57D0  BYTE
+_pick_fmt0        DS:57E0  BYTE
+_pick_fmt1        DS:57EA  BYTE
+_pick_exit        DS:57FC  BYTE
+_pick_more        DS:5802  BYTE
+_pick_none0       DS:5808  BYTE
+_pick_none1       DS:580E  BYTE
+_pick_none        DS:5818  BYTE
+_pick_exit_region DS:2206  BYTE
+_pick_more_region DS:2212  BYTE
+_item_name        CS:72AE  NEAR  0x4F
+_confirm          CS:72FD  NEAR  0xAC
+_give_item        CS:73A9  NEAR  0x101
+_use_item         CS:D846  NEAR
+_item_extra       CS:D9BC  NEAR
+_cur_item         DS:C946  BYTE
+_last_item        DS:4BF3  BYTE
+_cur_index        DS:A86A  WORD
+_slot_items       DS:A8E0  WORD
+_items            DS:41D7  BYTE
+_inv_actions      DS:5770  BYTE
+_inv_give         DS:5778  BYTE
+_inv_erase        DS:5786  BYTE
+_inv_operate      DS:5798  BYTE
+_inv_discard      DS:57A8  BYTE
+_inv_sure         DS:57B8  BYTE
+_inv_exit_region  DS:21FA  BYTE
+
+# --- buying (shop.c) ---
+_shop             CS:74AA  NEAR  0x1C9
+_show_stock       CS:7673  NEAR  0x108
+_buy_upgrades     CS:777B  NEAR  0x158
+_sell_upgrades    CS:78D3  NEAR  0x11D
+_show_upgrades    CS:79F0  NEAR  0xB5
+_upgrade_regions  CS:7AA5  NEAR  0x77
+_upgrade_owned    CS:7B1C  NEAR  0x2F
+_set_upgrade      CS:7B4B  NEAR  0x41
+_show_cash        CS:7B8C  NEAR  0x31
+_upgrade_bits     DS:4C84  BYTE
+_upgrade_names    DS:224E  BYTE
+_upgrade_fmt      DS:58FC  BYTE
+_upgrade_blank    DS:58FA  BYTE
+_upgrade_price_fmt DS:5902 BYTE
+_cash_fmt         DS:5908  BYTE
+_buy_title        DS:58B6  BYTE
+_buy_more         DS:58CC  BYTE
+_buy_exit         DS:58D2  BYTE
+_sell_title       DS:58D8  BYTE
+_sell_more        DS:58EE  BYTE
+_sell_exit        DS:58F4  BYTE
+_upgrade_price0   DS:2314  WORD
+_upgrade_resale   DS:233C  WORD
+_upgrade_price1   DS:2364  WORD
+_upgrade_value    DS:238C  WORD
+_upgrade_total    DS:4C87  WORD
+_buy_levels       CS:7BED  NEAR  0x196
+_show_levels      CS:7D83  NEAR  0xDE
+_level_fmt        DS:5930  BYTE
+_level_price_fmt  DS:5938  BYTE
+_level_title      DS:590E  BYTE
+_level_more       DS:5924  BYTE
+_level_exit       DS:592A  BYTE
+_levels           DS:42D7  BYTE
+_add_key_region   CS:81A3  NEAR  0x41
+_shop_title       DS:586C  BYTE
+_shop_more        DS:5882  BYTE
+_shop_exit        DS:5888  BYTE
+_stock_fmt0       DS:588E  BYTE
+_stock_fmt1       DS:58A2  BYTE
+
+# --- running software (software.c) ---
+_software_menu    CS:7E62  NEAR  0x220
+_list_software    CS:8082  NEAR  0x40
+_show_software    CS:80C2  NEAR  0xBE
+_copy_str         CS:8180  NEAR  0x23
+_soft_line_fmt    DS:597A  BYTE
+_soft_blank       DS:5978  BYTE
+_soft_level_fmt   DS:5980  BYTE
+_add_full_region  CS:81E4  NEAR  0x47
+_run_soft2        CS:822B  NEAR  0xD9
+_soft_wait        CS:8304  NEAR  0x1C
+_next_thing       CS:2065  NEAR  0xDD
+_show_thing       CS:8EFF  NEAR  0xAB
+_thing_msg_index  DS:23CA  BYTE
+_thing_msgs       DS:23B4  WORD
+_thing_title      DS:5AC2  BYTE
+_soft_wait_msg    DS:5AD4  BYTE
+_run_soft3        CS:8320  NEAR  0xC7
+_run_soft4        CS:83E7  NEAR  0xFB
+_soft_power       DS:23D8  WORD
+_s3_title         DS:5AE8  BYTE
+_s3_none          DS:5AEE  BYTE
+_s3_done          DS:5B02  BYTE
+_s3_fail          DS:5B1A  BYTE
+_s4_title         DS:5B2E  BYTE
+_s4_none          DS:5B3E  BYTE
+_s4_done          DS:5B54  BYTE
+_s4_fail          DS:5B74  BYTE
+_s4_wrong         DS:5B8E  BYTE
+_run_soft7        CS:84E2  NEAR  0xC8
+_open_text        CS:85AA  NEAR  0x74
+_skip_strings     CS:861E  NEAR  0x2A
+_print_text       CS:8648  NEAR  0x45
+_show_text        CS:868D  NEAR  0x137
+_text_toggle      CS:87C4  NEAR  0x59
+_text_menu        CS:881D  NEAR  0x8E
+_set_text_sel     CS:88AB  NEAR  0x17
+_text_title       DS:5D60  BYTE
+_text_flag        DS:4BFF  BYTE
+_text_sel         DS:4C00  BYTE
+_text_on          DS:5DAE  BYTE
+_text_off         DS:5DC4  BYTE
+_text_res_fmt2    DS:5DD8  BYTE
+_s7_words         DS:23E0  WORD
+_s7_answers       DS:2408  WORD
+_s7_need          DS:2430  BYTE
+_s7_title         DS:5D04  BYTE
+_s7_prompt        DS:5D10  BYTE
+_s7_ok            DS:5D26  BYTE
+_s7_unknown       DS:5D38  BYTE
+_have_text        DS:4C25  WORD
+_text_num         DS:4BFE  BYTE
+_text_res_fmt     DS:5D50  BYTE
+segof__text_buf   DS:5D5E  WORD
+_text_buf         SEG_10D5:0000  BYTE
+_run_soft15       CS:88C2  NEAR  0xEC
+_s15_line1        DS:5DE8  BYTE
+_s15_line2        DS:5DFC  BYTE
+_s15_line3        DS:5E08  BYTE
+_s15_line4        DS:5E16  BYTE
+_s15_line5        DS:5E28  BYTE
+_connect          CS:89AE  NEAR  0x1E5
+_can_connect      CS:8B93  NEAR  0x5A
+_pick_target      CS:8BED  NEAR  0xD3
+_run_script       CS:8CC0  NEAR  0x23F
+_script_line      CS:910B  NEAR  0x4B
+_script_op4       CS:9156  NEAR  0x12C
+_n_choices        DS:C91A  WORD
+_drain_fmt2       DS:5F70  BYTE
+_script_op5       CS:9928  NEAR  0x9F
+_script_op8       CS:9282  NEAR  0x188
+_reset_world      CS:940A  NEAR  0x6F
+_reset_rooms      CS:0407  NEAR  0x78
+_room_state       SEG_3BD8:0012  WORD
+_s8_wait          DS:5F76  BYTE
+_s8_none          DS:5F86  BYTE
+_s8_full          DS:5F9A  BYTE
+_s8_ok            DS:5FA8  BYTE
+_s8_blank         DS:5FBC  BYTE
+_world_res        DS:5FE4  BYTE
+_script_op15      CS:9479  NEAR  0x437
+_collect_records  CS:98B0  NEAR  0x53
+_records_clear    CS:9903  NEAR  0x25
+_collect_msgs     CS:99C7  NEAR  0xA1
+_choose           CS:9C7B  NEAR  0xF0
+_show_password    CS:9D6B  NEAR  0xC7
+_num_fmt          DS:60CC  BYTE
+_pw_show_title    DS:60D0  BYTE
+_msg_line         CS:9A68  NEAR  0xBA
+_msg_extra        CS:9B22  NEAR  0xC2
+_msg_base         DS:A598  WORD
+_msg_list         DS:A61E  BYTE
+_msg_op           DS:A868  WORD
+_msg_flag0        DS:4C69  BYTE
+_msg_flag1        DS:4C46  BYTE
+_msg_flag2        DS:4C3A  BYTE
+_record_name      CS:9BE4  NEAR  0x97
+_show_message     CS:E6BC  NEAR
+_expand_buf       DS:69D6  BYTE
+_msg_exit         DS:6066  BYTE
+_msg_more         DS:606C  BYTE
+_msg_head1        DS:6072  BYTE
+_msg_head2        DS:6084  BYTE
+_msg_fatal        DS:60A0  BYTE
+_msg_fmt1         DS:60C0  BYTE
+_msg_fmt2         DS:60C4  BYTE
+_msg_fmt3         DS:60C8  BYTE
+_cur_op           DS:A61C  WORD
+_rec_tab0         DS:C96C  BYTE
+_rec_tab1         DS:42E7  BYTE
+_rec_tab2         DS:4388  BYTE
+_rec_flag         DS:4C37  BYTE
+_rec_state        DS:4C06  WORD
+_rec_exit         DS:5FF0  BYTE
+_rec_more         DS:5FF6  BYTE
+_rec_head         DS:5FFC  BYTE
+_rec_line_fmt     DS:6018  BYTE
+_rec_exit2        DS:6020  BYTE
+_rec_edit         DS:6026  BYTE
+_rec_label        DS:602C  BYTE
+_rec_info_fmt     DS:6036  BYTE
+_rec_fmt1         DS:603C  BYTE
+_rec_fmt2         DS:6042  BYTE
+_rec_key1         DS:6048  BYTE
+_rec_key2         DS:6052  BYTE
+_rec_key3         DS:605C  BYTE
+_script_base      DS:2444  WORD
+_script_branch    DS:A596  WORD
+_script_stop      DS:8D02  WORD
+_script_more      DS:5EA6  BYTE
+_script_end_title DS:5EC6  BYTE
+_script_end       DS:5ED6  BYTE
+_redraw_view      CS:D989  NEAR
+_site_handler     CS:0BCF  FAR   0x95C
+_cur_site         DS:2446  WORD
+_link_res_fmt     DS:5E9C  BYTE
+_link_state       DS:4BAE  BYTE
+_targets_top      DS:8CE0  WORD
+_target_picked    DS:8CFE  WORD
+_menu_lock        DS:4CC5  WORD
+_run_link         CS:8FAA  NEAR  0x126
+_relink           CS:90D0  NEAR  0x3B
+_drain_fmt        DS:5EF6  BYTE
+_thing_fmt        DS:5F02  BYTE
+_pw_title         DS:5F10  BYTE
+_pw_bad1          DS:5F20  BYTE
+_pw_bad2          DS:5F30  BYTE
+_pw_msg           DS:2448  BYTE
+_pw_ok            DS:5F50  BYTE
+_jack_in          CS:9E32  NEAR  0x214
+_cyber_setup      CS:CD92  NEAR  0xB
+_cyber_init       CS:A1B0  NEAR  0x254
+_load_site_sprites CS:A795  NEAR  0x7B
+_draw_hbar        CS:A810  NEAR  0xB2
+_draw_vbar        CS:A8C2  NEAR  0xB2
+_fill_rect        CS:A974  NEAR  0xD7
+# past the end of SEG_1919, but the original addresses it from that frame
+_screen_buf       SEG_1919:B50A  BYTE
+_site_res         DS:611C  BYTE
+_cyber_be63       CS:BE63  NEAR  0x52
+_cyber_img1       SEG_2C8F:226A  BYTE
+_cyber_img2       SEG_2C8F:44D2  BYTE
+_cyber_img3       SEG_2C8F:673A  BYTE
+_cyber_img4       SEG_2C8F:89A2  BYTE
+_cyber_img5       SEG_2C8F:AC0A  BYTE
+_cyber_back       SEG_1919:320A  BYTE
+_cyber_panel      SEG_1919:5AB2  BYTE
+_cyber_sprites    DS:A528  DWORD
+_ice_blank        DS:2520  BYTE
+_cyber_res1       DS:60EC  BYTE
+_cyber_res2       DS:60F6  BYTE
+_cyber_res3       DS:6102  BYTE
+_cyber_res4       DS:610E  BYTE
+_cyber_draw       CS:BFC9  NEAR  0xB1
+_ice_c07a         CS:C07A  NEAR  0x5C
+_cyber_place      CS:A11F  NEAR  0x91
+_cyber_enter      CS:AA4B  NEAR  0x2BD
+_ice_setup        CS:AFA1  NEAR  0x1EF
+_ice_frames       DS:A554  DWORD
+_ice_pics         DS:A8D6  DWORD
+_ice_tab          DS:CBF0  DWORD
+_ice_gfx          SEG_4002:52A8  BYTE
+_ice_res1         DS:6152  BYTE
+_ice_res2         DS:615C  BYTE
+_ice_res3         DS:6164  BYTE
+_ice_res4         DS:616C  BYTE
+_ice_show         CS:B190  NEAR  0x88
+_ice_fight        CS:AD08  NEAR  0x184
+_ice_b555         CS:B555  NEAR  0x3C
+_ice_b3de         CS:B3DE  NEAR  0x60
+_ice_bc49         CS:BC49  NEAR  0x14D
+_ice_bd96         CS:BD96  NEAR  0xCD
+_ice_b43e         CS:B43E  NEAR  0x117
+_ice_b346         CS:B346  NEAR  0x98
+_ice_b25e         CS:B25E  NEAR  0x5E
+_ice_cb           CS:B2BC  NEAR  0x26
+_ice_b2e2         CS:B2E2  NEAR  0x64
+_ice_launch       CS:BA3B  NEAR  0x11
+_ice_b683         CS:B683  NEAR  0x4C
+_ice_b6cf         CS:B6CF  NEAR  0x162
+_ice_b831         CS:B831  NEAR  0x92
+_ice_b8c3         CS:B8C3  NEAR  0xCB
+_ice_b98e         CS:B98E  NEAR  0xAD
+_ice_252a         DS:252A  BYTE
+_ice_2529         DS:2529  BYTE
+_ice_48bf         DS:48BF  WORD
+_ice_48d3         DS:48D3  BYTE
+_ice_slots        DS:48D4  BYTE
+_ice_4a61         DS:4A61  BYTE
+_ice_ba4c         CS:BA4C  NEAR  0x7C
+_ice_bac8         CS:BAC8  NEAR  0x95
+_ice_bb5d         CS:BB5D  NEAR  0x6B
+_ice_bf2c         CS:BF2C  NEAR  0x37
+_ice_bf63         CS:BF63  NEAR  0x66
+_ice_252d         DS:252D  BYTE
+_cyber_flip       DS:258C  WORD
+_ice_odds         DS:258E  BYTE
+_ice_miss         DS:6176  BYTE
+_ice_48c7         DS:48C7  BYTE
+_ice_res5         DS:6184  BYTE
+_ice_48bd         DS:48BD  WORD
+_ice_48c3         DS:48C3  WORD
+_ice_48eb         DS:48EB  BYTE
+_ice_win          SEG_20ED:5A0A  BYTE
+_ice_ask_t        DS:618C  BYTE
+_ice_ask_f        DS:6192  BYTE
+_ice_ask_q        DS:619A  BYTE
+_ice_spd          DS:48D6  BYTE
+_ice_dir          DS:48D8  BYTE
+_ice_48da         DS:48DA  BYTE
+_ice_48dc         DS:48DC  BYTE
+_ice_ptr          DS:48DE  WORD
+_ice_48cc         DS:48CC  BYTE
+_deck_slots       DS:4257  BYTE
+_ice_2592         DS:2592  WORD
+_ice_hi           DS:2546  BYTE
+_ice_lo           DS:2552  BYTE
+_ice_left         DS:255E  BYTE
+_ice_right        DS:256A  BYTE
+_ice_fn           DS:48E2  WORD
+_ice_48c9         DS:48C9  BYTE
+_ice_48cb         DS:48CB  BYTE
+_ice_mask         DS:2594  BYTE
+_ice_25b4         DS:25B4  WORD
+_ice_soft         DS:6A04  WORD
+_ice_6_msg        DS:61AE  BYTE
+_ice_path         DS:49AD  WORD
+_soft_uses        DS:4BEE  BYTE
+_ice_48ce         DS:48CE  BYTE
+_ice_a640         DS:A640  WORD
+_ice_pts          DS:A86C  WORD
+_ice_8cde         DS:8CDE  BYTE
+_ice_lvl          DS:A63E  BYTE
+_ice_tunes        DS:1E2C  WORD
+_ice_tune         DS:A8B2  WORD
+_ice_note         DS:C918  WORD
+_ice_lvls         DS:259C  BYTE
+_ice_odds2        DS:25A0  BYTE
+_ice_c116_t       DS:61BC  BYTE
+_ice_c116_f       DS:61CE  BYTE
+_ice_res6         DS:61D6  BYTE
+_ice_res7         DS:61E2  BYTE
+_cyber_pix        SEG_1919:000A  BYTE
+segof__cyber_pix  DS:61BA  WORD
+_ice_c116         CS:C116  NEAR  0xA2
+_ice_c0d6         CS:C0D6  NEAR  0x40
+_ice_bebd         CS:BEBD  NEAR  0x6F
+_ice_48cd         DS:48CD  BYTE
+_ice_48e9         DS:48E9  BYTE
+_ice_timer        DS:C91C  BYTE
+_ice_tick         DS:48CA  BYTE
+_ice_48c6         DS:48C6  BYTE
+_ice_48c8         DS:48C8  BYTE
+_ice_pause        DS:48C5  BYTE
+_ice_4bfc         DS:4BFC  BYTE
+_ice_state        DS:48D5  BYTE
+_ice_b591         CS:B591  NEAR  0xA
+_ice_end          CS:B218  NEAR  0x46
+_ice_ae8c         CS:AE8C  NEAR  0xE0
+_ice_beb5         CS:BEB5  NEAR  0x8
+_ice_area         DS:48BD  BYTE
+_ice_48d4         DS:48D4  BYTE
+_ice_252b         DS:252B  BYTE
+_ice_252c         DS:252C  BYTE
+_ice_data         DS:724C  BYTE
+_ice_spr          DS:7B2A  BYTE
+_ice_res          DS:613C  BYTE
+_ice_fmt          DS:6148  BYTE
+_ice_say          CS:BBC8  NEAR  0x81
+_ice_final        CS:C1B8  NEAR  0x101
+
+# --- what each kind of ICE does (icetype.c) ---
+_ice_c2ba         CS:C2BA  NEAR  0x8B
+_ice_c345         CS:C345  NEAR  0x8C
+_ice_c3d1         CS:C3D1  NEAR  0xF
+_ice_c3e0         CS:C3E0  NEAR  0x3A
+_ice_c41a         CS:C41A  NEAR  0x6F
+_ice_c489         CS:C489  NEAR  0x40
+_ice_c4c9         CS:C4C9  NEAR  0x16A
+_ice_c633         CS:C633  NEAR  0x59
+_ice_c68c         CS:C68C  NEAR  0x51
+_ice_c6dd         CS:C6DD  NEAR  0xF2
+_ice_c7cf         CS:C7CF  NEAR  0x55
+_ice_c824         CS:C824  NEAR  0x34
+_ice_c858         CS:C858  NEAR  0x151
+_ice_c9a9         CS:C9A9  NEAR  0x26
+_ice_c9cf         CS:C9CF  NEAR  0x10B
+_ice_cada         CS:CADA  NEAR  0x18
+_ice_caf2         CS:CAF2  NEAR  0x79
+_ice_cb6b         CS:CB6B  NEAR  0x3A
+_ice_cba5         CS:CBA5  NEAR  0x2E
+_ice_cbd3         CS:CBD3  NEAR  0x10
+_ice_cbe3         CS:CBE3  NEAR  0x7A
+_ice_cc5d         CS:CC5D  NEAR  0x1
+_ice_cc5e         CS:CC5E  NEAR  0x3A
+_ice_cc98         CS:CC98  NEAR  0x2A
+_carry_nibble     CS:CCC2  NEAR  0x1E
+_key_digit        CS:CD65  NEAR  0x1B
+_stub_cd80        CS:CD80  NEAR  0x1
+_blank_panel      CS:CD81  NEAR  0x11
+_ice_4afb         DS:4AFB  BYTE
+_ice_caf2_m1      DS:6294  BYTE
+_ice_caf2_m2      DS:62A0  BYTE
+_ice_cbe3_m       DS:62AE  BYTE
+_ice_cbe3_f       DS:62BA  BYTE
+_ice_6a06         DS:6A06  WORD
+_ice_25aa         DS:25AA  BYTE
+_ice_an_t         DS:6228  BYTE
+_ice_an_f1        DS:623A  BYTE
+_ice_an_t2        DS:623E  BYTE
+_ice_an_f2        DS:624C  BYTE
+_ice_an_t3        DS:6250  BYTE
+_ice_an_t4        DS:625A  BYTE
+_ice_an_f4        DS:6268  BYTE
+_ice_c9cf_m1      DS:626C  BYTE
+_ice_c9cf_m2      DS:627A  BYTE
+_ice_uses         DS:48EC  BYTE
+_ice_48e7         DS:48E7  BYTE
+_ice_48e6         DS:48E6  BYTE
+_ice_42dc         DS:42DC  BYTE
+_ice_c633_m       DS:620A  BYTE
+_ice_c6dd_m       DS:621A  BYTE
+_ice_48d1         DS:48D1  BYTE
+_ice_48e8         DS:48E8  BYTE
+_ice_res8         DS:61EE  BYTE
+_ice_res9         DS:61FC  BYTE
+_ice_after        CS:AF6C  NEAR  0x35
+_ice_flag         DS:48D0  BYTE
+_ice_id           DS:48D2  BYTE
+_ice_beaten       DS:4C5F  BYTE
+_ice_var          DS:A8DE  BYTE
+_ice_count        DS:48CF  BYTE
+_deck_has         DS:4BF7  BYTE
+_ice_ask          DS:6126  BYTE
+_cyber_step       CS:A404  NEAR  0x1B8
+_draw_grid        CS:A5BC  NEAR  0x99
+_draw_site        CS:A655  NEAR  0x140
+_site_pos_fb      DS:1944  WORD
+_site_pos_lr      DS:1A98  WORD
+_site_w           DS:2586  WORD
+_site_sprites     DS:8CE2  DWORD
+_cyber_no_draw    DS:4CD6  WORD
+_grid_x           DS:6A00  WORD
+_grid_y           DS:6A02  WORD
+_cyber_map        DS:1544  BYTE
+_cyber_move       CS:A046  NEAR  0xD9
+_cyber_auto       DS:4C75  BYTE
+_cyber_hold       DS:4CCE  BYTE
+_dir_dx           DS:2576  WORD
+_dir_dy           DS:257E  WORD
+_pos_x_fmt        DS:60E0  BYTE
+_pos_y_fmt        DS:60E4  BYTE
+_zone_fmt         DS:60E8  BYTE
+_cyber_key2       CS:B679  NEAR  0xA
+_game_options     CS:2927  NEAR  0x1EC
+_save_menu        CS:2B13  NEAR  0xC0
+_slot_save        CS:2C8D  NEAR  0xBD
+_slot_load        CS:2D4A  NEAR  0x11B
+_msg_save0        DS:528D  BYTE
+_msg_save1        DS:5297  BYTE
+_msg_save2        DS:52A2  BYTE
+_msg_load0        DS:52A7  BYTE
+_msg_load1        DS:52B1  BYTE
+_msg_load2        DS:52BC  BYTE
+_msg_opt0         DS:5222  BYTE
+_msg_opt1         DS:522F  BYTE
+_msg_opt2         DS:5237  BYTE
+_msg_opt3         DS:523F  BYTE
+_msg_opt4         DS:5248  BYTE
+_msg_opt5         DS:5250  BYTE
+_msg_opt6         DS:5255  BYTE
+_msg_opt7         DS:5262  BYTE
+_msg_opt8         DS:5279  BYTE
+_msg_opt9         DS:527E  BYTE
+_cyber_key5       CS:B59B  NEAR  0xDE
+_cyber_images     SEG_2C8F:908A  BYTE
+_cyber_gfx        DS:A844  DWORD
+_cyber_var1       DS:48C1  WORD
+_cyber_var2       DS:4C57  WORD
+_in_cyber         DS:A61A  BYTE
+_cyber_direct     DS:4BFD  BYTE
+_cyber_var3       DS:A8D4  WORD
+_site_room        DS:2464  BYTE
+_site_xpos        DS:2470  BYTE
+_site_pos         DS:247C  BYTE
+_pos_x            DS:2488  WORD
+_pos_y            DS:24D4  WORD
+_cyber_x          DS:4CC9  WORD
+_cyber_steps      DS:A85A  WORD
+_cyber_var4       DS:A59C  WORD
+_item_room        DS:47A6  BYTE
+_link_buf         DS:A8B4  BYTE
+_link_names       DS:47F2  BYTE
+_link_need        DS:47DB  BYTE
+_link_sel         DS:4CC7  WORD
+_link_mode        DS:4CA7  WORD
+_link_title       DS:5E3A  BYTE
+_link_prompt      DS:5E64  BYTE
+_link_unknown     DS:5E76  BYTE
+_link_too_low     DS:5E88  BYTE
+_soft_list        DS:A504  WORD
+_cur_soft         DS:4BF4  BYTE
+_cur_soft_level   DS:4BF5  BYTE
+_soft_title       DS:593C  BYTE
+_soft_none        DS:5944  BYTE
+_soft_more        DS:5950  BYTE
+_soft_exit        DS:5956  BYTE
+_soft_bad_title   DS:595C  BYTE
+_soft_bad         DS:5964  BYTE

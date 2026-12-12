@@ -8,12 +8,24 @@ relocation table, emitted in the original EXEPACK table order.
 Symbols from symbols.txt become labels at their original addresses, so that
 reconstructed code can reference them.  Functions given a size in
 symbols.txt are replaced by the code from compiler listings (cl /Fa) passed
-on the command line: the original bytes in that range are skipped.
+on the command line: the original bytes in that range are skipped.  A
+function whose size is given as "unmatched" is compiled but left out: its
+original bytes stay, under its label.  A far symbol whose offset puts it
+past the end of its named segment (the original addressed it from that
+segment's frame) gets no label: references become SEG_x_org+offset.  The
+segment words MSC puts in CONST
+for far objects ($Tnnnnn DW SEG _x) are not emitted: references to them use
+the original's word, which symbols.txt names segof__x.  A far
+call or SEG constant in that code is emitted without its segment fixup; the
+segment word comes from the relocation records instead, keeping the table's
+order.
 
-usage: gen_blob_asm.py LAYOUT.JSON SYMBOLS.TXT NEURO_UNPACKED.EXE NEURO_PACKED.EXE
+usage: gen_blob_asm.py LAYOUT.JSON SYMBOLS(.TXT|DIR) NEURO_UNPACKED.EXE NEURO_PACKED.EXE
                        OUT.ASM [LISTING.ASM ...]
 """
+import glob
 import json
+import os
 import re
 import struct
 import sys
@@ -48,6 +60,26 @@ def exepack_reloc_order(path):
 
 
 def load_symbols(path, segs):
+    """path: a symbols file, or a directory whose symbols*.txt are all read."""
+    if os.path.isdir(path):
+        files = sorted(glob.glob(os.path.join(path, "symbols*.txt")))
+    else:
+        files = [path]
+    syms, seen = [], {}
+    for f in files:
+        for x in _load_symbol_file(f, segs):
+            prev = seen.get(x["name"])
+            if prev and prev["addr"] != x["addr"]:
+                raise SystemExit(f"{f}: {x['name']} defined at {x['addr']:#x} and {prev['addr']:#x}")
+            if not prev:
+                seen[x["name"]] = x
+                syms.append(x)
+            elif x["size"] or x["unmatched"]:
+                prev["size"], prev["unmatched"] = x["size"], x["unmatched"]
+    return syms
+
+
+def _load_symbol_file(path, segs):
     by_name = {s["name"]: s for s in segs}
     syms = []
     for line in open(path):
@@ -55,7 +87,9 @@ def load_symbols(path, segs):
         if not line:
             continue
         name, loc, typ = line[:3]
-        size = int(line[3], 0) if len(line) > 3 else None
+        # size "unmatched": compiled, but its original bytes are kept
+        unmatched = len(line) > 3 and line[3] == "unmatched"
+        size = int(line[3], 0) if len(line) > 3 and not unmatched else None
         seg, off = loc.split(":")
         off = int(off, 16)
         if seg == "CS":
@@ -64,7 +98,13 @@ def load_symbols(path, segs):
             addr = by_name["_DATA"]["start"] + off
         else:
             addr = (by_name[seg]["start"] & ~0xF) + off
-        syms.append({"name": name, "addr": addr, "type": typ, "size": size})
+        x = {"name": name, "addr": addr, "type": typ, "size": size,
+             "unmatched": unmatched}
+        if seg not in ("CS", "DS") and addr >= by_name[seg]["end"]:
+            # addressed from seg's frame but lying past its end: referenced
+            # as an anchor at the segment's start plus off
+            x["beyond"] = (seg, off)
+        syms.append(x)
     return syms
 
 
@@ -72,7 +112,8 @@ def parse_listing(path, tag):
     """Return (code_lines, public_names, extern_names) from a cl /Fa listing."""
     lines = open(path, errors="replace").read().replace("\r", "").split("\n")
     code, publics, externs = [], set(), set()
-    in_code = False
+    segwords = {}     # $Tnnnnn -> label of the original segment word
+    in_code = in_const = False
     for ln in lines:
         s = ln.strip()
         if re.match(r"EXTRN\s", s):
@@ -84,12 +125,29 @@ def parse_listing(path, tag):
         if re.match(r"_TEXT\s+ENDS\b", s):
             in_code = False
             continue
+        if re.match(r"CONST\s+SEGMENT\s*$", s):
+            in_const = True
+            continue
+        if re.match(r"CONST\s+ENDS\b", s):
+            in_const = False
+            continue
+        if in_const:
+            # the only data allowed: the segment words MSC makes for far
+            # objects; the original's word is named segof_<name>
+            m = re.match(r"(\$T\d+)\s+DW\s+SEG\s+(\w+)\s*$", s)
+            if not m and re.match(r"ORG\s+\$\+\d+\s*$", s):
+                continue    # skips words of earlier $T, which are dropped too
+            if not m:
+                raise SystemExit(f"{path}: data in listing not supported yet ({s})")
+            segwords[m.group(1)] = f"segof_{m.group(2)}"
+            continue
         if re.match(r"(_DATA|CONST|_BSS)\s+SEGMENT\b", s) and "PUBLIC" not in s:
             raise SystemExit(f"{path}: data in listing not supported yet ({s})")
         if not in_code or s.startswith("ASSUME") or not s:
             continue
         if s.startswith("PUBLIC"):
             publics.add(s.split()[1])
+        ln = re.sub(r"\$T\d+\b", lambda m: segwords.get(m.group(0), m.group(0)), ln)
         # make compiler-local labels ($F123, $EX45, ...) unique per listing
         ln = re.sub(r"\$([A-Z]*\d+)", lambda m: f"${m.group(1)}_{tag}", ln)
         code.append(ln)
@@ -102,6 +160,62 @@ def group_offsets(code, data_names):
     def fix(m):
         return f"OFFSET DGROUP:{m.group(1)}" if m.group(1) in data_names else m.group(0)
     return [re.sub(r"OFFSET\s+(\w+)", fix, ln) for ln in code]
+
+
+def segment_placeholders(code):
+    """Emit segment references in compiled code without a segment fixup:
+    'call FAR PTR _f' becomes the same bytes with a zero segment word, and
+    'mov dst,SEG _x' becomes 'mov dst,0' (same encoding).  The segment words
+    are then written by the relocation records that follow, in the original
+    order, so the EXE's relocation table keeps its order.  Returns (code,
+    number of segment words left for the relocation records)."""
+    out, n = [], 0
+    for ln in code:
+        m = re.match(r"^\s*call\s+FAR PTR\s+(\w+)\s*$", ln)
+        if m:
+            out += ["\tdb\t09Ah", f"\tdw\t{m.group(1)}", "\tdw\t0"]
+            n += 1
+            continue
+        if re.search(r"\bSEG\s+\w|\bDGROUP\b(?!:)", ln):
+            if not re.match(r"^\s*mov\s", ln):
+                raise SystemExit(f"segment reference not supported yet: {ln.strip()}")
+            ln = re.sub(r"\bSEG\s+\w+|\bDGROUP\b(?!:)", "0", ln)
+            n += 1
+        out.append(ln)
+    return out, n
+
+
+def logic_imm16(code):
+    """MSC encodes and/or/xor of a word with a full 16-bit immediate (81 /r);
+    MASM would pick the sign-extended byte form (83 /r) for a small value.
+    Assemble with a placeholder that needs 16 bits, then back up over it
+    and write the real value."""
+    out = []
+    for ln in code:
+        m = re.match(r"\t(and|or|xor)\t(WORD PTR [^,]+|bx|cx|dx|si|di|bp|sp),(-?\d+)\s*(;.*)?$", ln)
+        if m and -128 <= int(m.group(3)) <= 127:
+            op, dst, v = m.group(1), m.group(2), int(m.group(3)) & 0xFFFF
+            out += [f"\t{op}\t{dst},7F7Fh", "\tORG\t$-2", f"\tdw\t0{v:04X}h"]
+        else:
+            out.append(ln)
+    return out
+
+
+def rep_prefix(code):
+    """MSC 5.0 lists struct copies as 'rep movsw' but its object code uses
+    the F2 prefix (repne), which MASM only emits for 'repne'."""
+    return [re.sub(r"^(\s*)rep(\s+movs[bw])", r"\1repne\2", ln) for ln in code]
+
+
+def near_far_calls(code):
+    """The compiler calls a FAR function in its own segment as 'push cs' +
+    'call _f'; MASM needs 'call NEAR PTR _f' when _f is defined later."""
+    out = []
+    for ln in code:
+        if out and re.match(r"\s*push\s+cs\s*$", out[-1]):
+            ln = re.sub(r"^(\s*call\s+)(\w+)\s*$", r"\1NEAR PTR \2", ln)
+        out.append(ln)
+    return out
 
 
 def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
@@ -122,16 +236,54 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
     for s in segs:
         frame_name.setdefault(s["start"] >> 4, in_group.get(s["name"], s["name"]))
 
+    beyond = {x["name"]: x["beyond"] for x in syms if x.get("beyond")}
+    anchors = {}
+    for seg, _ in beyond.values():
+        anchors[seg] = next(t for t in segs if t["name"] == seg)["start"]
+    syms = [x for x in syms if not x.get("beyond")]
+    syms += [{"name": f"{seg}_org", "addr": a, "type": "BYTE", "size": None,
+              "unmatched": False} for seg, a in anchors.items()]
+
+    def beyond_refs(code):
+        if not beyond:
+            return code
+        names = "|".join(map(re.escape, beyond))
+        seg_pat = re.compile(r"\bSEG\s+(" + names + r")\b")
+        pat = re.compile(r"\b(" + names + r")\b")
+        def fix(m):
+            seg, off = beyond[m.group(1)]
+            return f"({seg}_org+0{off:X}h)"
+        return [pat.sub(fix, seg_pat.sub(lambda m: f"SEG {beyond[m.group(1)][0]}_org", ln))
+                for ln in code]
+
     spliced = {}      # addr -> (size, code lines)
+    far_calls = 0     # segment words left for the relocation records
     defined = set()
     for i, lst in enumerate(listings):
         code, publics, externs = parse_listing(lst, i)
+        code = beyond_refs(code)
+        skip = set()  # functions compiled here whose original bytes are kept
         for name in publics:
+            if name in by_name and by_name[name].get("unmatched"):
+                skip.add(name)
+                continue
             if name not in by_name or not by_name[name]["size"]:
                 raise SystemExit(f"{lst}: {name} needs an address and size in symbols.txt")
             defined.add(name)
-        data_names = {x["name"] for x in syms if x["type"] in ("BYTE", "WORD", "DWORD")}
-        code = group_offsets(code, data_names)
+        dgroup = [x for x in segs if in_group.get(x["name"]) == "DGROUP"]
+        data_names = {x["name"] for x in syms if x["type"] in ("BYTE", "WORD", "DWORD")
+                      and any(d["start"] <= x["addr"] < d["end"] for d in dgroup)}
+        code = logic_imm16(rep_prefix(near_far_calls(group_offsets(code, data_names))))
+        kept, cur = [], None
+        for ln in code:   # drop the unmatched functions and their PUBLICs
+            m = re.match(r"\s*(\w+)\s+PROC\b", ln)
+            if m:
+                cur = m.group(1)
+            p = re.match(r"\s*PUBLIC\s+(\w+)", ln)
+            if cur not in skip and not (p and p.group(1) in skip):
+                kept.append(ln)
+        code, nfar = segment_placeholders(kept)
+        far_calls += nfar
         cur = None
         for ln in code:   # a listing may hold several functions: split at PROC
             m = re.match(r"\s*(\w+)\s+PROC\b", ln)
@@ -140,7 +292,7 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
                 spliced[cur["addr"]] = (cur["size"], [])
             if cur:
                 spliced[cur["addr"]][1].append(ln)
-        missing = externs - set(by_name) - {"__acrtused"}
+        missing = externs - set(by_name) - set(beyond) - {"__acrtused"}
         if missing:
             raise SystemExit(f"{lst}: unknown externals {sorted(missing)}; add them to symbols.txt")
 
@@ -152,9 +304,12 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
     entry = next(s for s in segs if s["name"] == seg_name)["start"] + int(off, 16)
     labels.setdefault(entry, []).append({"name": "__blob_entry", "type": "NEAR"})
 
-    skip = set()
+    in_spliced = set()
     for a, (size, _) in spliced.items():
-        skip.update(range(a, a + size))
+        in_spliced.update(range(a, a + size))
+    n = sum(1 for a in sites if a in in_spliced)
+    if n != far_calls:
+        raise SystemExit(f"spliced code covers {n} relocation sites but has {far_calls} segment references")
 
     out = ["; GENERATED from the user's own NEURO.EXE -- do not commit", ""]
     for g, names in lay["groups"].items():
@@ -170,12 +325,10 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
         out.append(f"{s['name']} ENDS")
         out.append("")
 
-    out.append("; relocations in original order (spliced code supplies its own)")
+    out.append("; relocations in original order (also the segment words of far calls in spliced code)")
     order = exepack_reloc_order(packed_path)
     assert sorted(order) == sorted(sites), "relocation sets differ"
     for a in order:
-        if a in skip:
-            continue
         s = next(x for x in segs if x["start"] <= a < x["end"])
         out += [f"{s['name']} SEGMENT", f"\tORG {a - s['start']}",
                 f"\tdw {frame_name[sites[a]]}", f"{s['name']} ENDS"]
@@ -203,7 +356,17 @@ def emit(out, img, seg, labels, spliced):
         if a in spliced:
             flush()
             size, code = spliced[a]
-            out.extend(code)
+            # The compiler pads each object's code to a WORD boundary with
+            # a trailing nop; keep it only if the original has it too, i.e.
+            # if the function's size has room for it.  MASM checks the size.
+            mark = f"SPLICE_{a:05X}"
+            out.append(f"{mark} LABEL BYTE")
+            if code and re.match(r"^\s*nop\s*$", code[-1]):
+                out.extend(code[:-1])
+                out += [f"IF ($ - {mark}) LT {size}", "\tnop", "ENDIF"]
+            else:
+                out.extend(code)
+            out.append(f"\t.ERRNZ ($ - {mark}) - {size}")
             a += size
             continue
         nxt = next((b for b in stops if b > a), end)
