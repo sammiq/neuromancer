@@ -2,14 +2,16 @@
 
 usage: objcmp.py OBJ IMAGE.BIN SYMBOLS_DIR [FUNCTION]
 
-Every public in the OBJ's _TEXT is looked up in the symbols files (CS:
-addresses) and its bytes, up to the next public, are compared with the
+Every public in the OBJ's code segment (_TEXT, or a medium-model NAME_TEXT)
+is looked up in the symbols files (CS: or SEG_xxxx: addresses, the latter
+through ../layout.json) and its bytes, up to the next public, are compared with the
 image at that address.  Bytes written by fixups are not compared directly;
 instead each 16-bit offset fixup whose target is known (a CS:/DS: symbol, or
 code of this object) is checked against the word in the image, so a wrong
 field offset or callee is caught.  Prints MATCH or DIFFER per function;
 with FUNCTION, also a side-by-side disassembly of that one.
 """
+import json
 import os
 import sys
 
@@ -19,15 +21,34 @@ from fncmp import disasm  # noqa: E402
 
 
 def symbols(symdir, prefix):
+    """prefix "CS:" also takes far code (SEG_xxxx: of a CODE segment) as
+    image addresses."""
+    lay = os.path.join(symdir, "..", "layout.json")
+    segs = {}
+    if os.path.exists(lay):
+        for sg in json.load(open(lay))["segments"]:
+            if sg["class"] == "CODE":
+                segs[sg["name"]] = int(sg["start"], 16) & ~0xF
     addrs = {}
+    if prefix == "CS:":
+        frame.clear()
     for f in sorted(os.listdir(symdir)):
         if not (f.startswith("symbols") and f.endswith(".txt")):
             continue
         for line in open(os.path.join(symdir, f)):
             w = line.split("#")[0].split()
-            if len(w) >= 3 and w[1].startswith(prefix):
+            if len(w) < 3:
+                continue
+            if w[1].startswith(prefix):
                 addrs[w[0]] = int(w[1][3:], 16)
+            elif prefix == "CS:" and w[1].split(":")[0] in segs:
+                sg, off = w[1].split(":")
+                addrs[w[0]] = segs[sg] + int(off, 16)
+                frame[w[0]] = segs[sg]
     return addrs
+
+
+frame = {}   # far code symbol -> image address of its segment's frame
 
 
 def main(obj, image, symdir, show=None):
@@ -35,7 +56,7 @@ def main(obj, image, symdir, show=None):
     addrs = symbols(symdir, "CS:")
     data = symbols(symdir, "DS:")
     mod = next(iter(read_modules(obj)))
-    seg = next(s for s in mod.segments if s.name == "_TEXT")
+    seg = next(s for s in mod.segments if s.name.endswith("_TEXT"))
     pubs = sorted((off, n) for n, (s, off) in mod.publics.items() if s is seg)
 
     def image_addr(o):
@@ -58,6 +79,8 @@ def main(obj, image, symdir, show=None):
                 want = addrs[f.target] + f.disp + stored
                 if not f.seg_rel:
                     want -= a + (f.loc - off) + 2
+                else:
+                    want -= frame.get(f.target, 0)
             elif f.tkind == "seg" and f.target is seg:
                 t = image_addr(f.disp + stored)
                 if t is None:
@@ -65,6 +88,8 @@ def main(obj, image, symdir, show=None):
                 want = t
                 if not f.seg_rel:
                     want -= a + (f.loc - off) + 2
+                else:
+                    want -= frame.get(name, 0)
             else:
                 continue
             at = a + f.loc - off

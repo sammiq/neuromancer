@@ -14,12 +14,12 @@ _missing_files    DS:151A  WORD
 _cur_drive        DS:151C  WORD
 _res_file1        DS:51EA  BYTE
 _res_file2        DS:51F5  BYTE
-_hook_int24       CS:DC87  NEAR
-_unhook_int24     CS:DCB5  NEAR
-_set_video_mode   CS:DC5E  NEAR
-_restore_int1b    CS:DC50  NEAR
-_file_skip        CS:DA66  NEAR
-_sound_stop       SEG_1037:003F  FAR
+_hook_int24       CS:DC87  NEAR  0x2E
+_unhook_int24     CS:DCB5  NEAR  0x18
+_set_video_mode   CS:DC5E  NEAR  0x12
+_restore_int1b    CS:DC50  NEAR  0xE
+_file_skip        CS:DA66  NEAR  0x13
+_sound_stop       SEG_1037:003F  FAR  0x29
 _save_end         DS:4CD1  BYTE
 _save_area        DS:3B94  BYTE
 _save_area_end    DS:3D0A  BYTE
@@ -33,11 +33,11 @@ _load_file        CS:27DA  NEAR  0x6C
 _save_file        CS:2846  NEAR  0x2E
 _res_error        DS:1518  WORD
 _load_menu        CS:2BD3  NEAR  0xBA
-_layers_init      CS:CF48  NEAR
-_video_init       CS:DC2A  NEAR
-_set_palette      CS:DBA4  NEAR
-_setup_screen     CS:DCE2  NEAR
-_sound_init       SEG_1037:000A  FAR
+_layers_init      CS:CF48  NEAR  0x13
+_hook_int1b       CS:DC2A  NEAR  0x25
+_mouse_init       CS:DBA4  NEAR  0x4D
+_setup_screen     CS:DCE2  NEAR  0x1A4
+_sound_init       SEG_1037:000A  FAR  0x35
 _xlat_tbl         DS:8D04  BYTE
 _video_mode       DS:4CD4  WORD
 _drv_names        DS:0042  WORD
@@ -147,8 +147,8 @@ _msg_bad_site     DS:5114  BYTE
 _text_mode        DS:8CDC  WORD
 _text_col         DS:6A40  WORD
 _text_row         DS:6A7A  WORD
-_script_cmp       CS:DAA1  NEAR
-_script_test      CS:DAD4  NEAR
+_script_cmp       CS:DAA1  NEAR  0x33
+_script_test      CS:DAD4  NEAR  0x37
 _say_tbl          DS:4C7C  WORD
 _msg_bad_script   DS:50C4  BYTE
 _anim_tick        CS:2222  NEAR  0xFC
@@ -212,12 +212,12 @@ _status_tick      DS:6A08  DWORD
 _tm_fmt0          DS:62D2  BYTE
 _tm_fmt1          DS:62D8  BYTE
 _tm_fmt2          DS:62DC  BYTE
-_draw_cursor      CS:D02D  NEAR
-_flush_cursor     CS:D0B2  NEAR
-_poll_mouse       CS:DBF1  NEAR
-_bios_ticks       CS:DC16  NEAR
-_key_waiting      CS:DC1F  NEAR
-_sound_play       SEG_1037:02C2  FAR
+_draw_cursor      CS:D02D  NEAR  0x5A
+_flush_cursor     CS:D0B2  NEAR  0x6C
+_poll_mouse       CS:DBF1  NEAR  0x5
+_bios_ticks       CS:DC16  NEAR  0x9
+_key_waiting      CS:DC1F  NEAR  0xB
+_sound_play       SEG_1037:02C2  FAR  0x5B
 
 # --- text message windows (textwin.c) ---
 _message_key      CS:338E  NEAR  0x72
@@ -230,8 +230,8 @@ _text_lines       DS:6A7C  BYTE
 # --- routines textwin.c calls (not yet reconstructed) ---
 _start_delay      CS:3A60  NEAR  0x1D
 _delay_done       CS:3A7D  NEAR  0x21
-_wrap_start       SEG_0FD0:000C  FAR
-_wrap_next        SEG_0FD0:002F  FAR
+_wrap_start       SEG_0FD0:000C  FAR  0x23
+_wrap_next        SEG_0FD0:002F  FAR  0x171
 
 # --- walking (walk.c) ---
 _read_walk_key    CS:34AE  NEAR  0x7E
@@ -285,16 +285,16 @@ _msg_disk1        DS:5366  BYTE
 _msg_disk2        DS:5373  BYTE
 _msg_disk3        DS:5382  BYTE
 _res_handle       DS:65F8  WORD
-_unpack_init      SEG_0FF5:000A  FAR
-_unpack_file      SEG_0FF5:0161  FAR
+_unpack_init      SEG_0FF5:000A  FAR  0x3A
+_unpack_file      SEG_0FF5:0161  FAR  0x58
 _res_name_a       DS:5200  BYTE
 _res_name_b       DS:5205  BYTE
 _fmt_room_res     DS:520A  BYTE
 _fmt_pic_res      DS:5212  BYTE
 _fmt_anim_res     DS:521A  BYTE
 _load_anim        CS:26CB  NEAR  0x10F
-_place_sprite     CS:CF5B  NEAR
-_draw_sprite      CS:CFD9  NEAR
+_place_sprite     CS:CF5B  NEAR  0x7E
+_draw_sprite      CS:CFD9  NEAR  0x54
 
 # --- tick delays (delay.c) ---
 _delay            CS:3A30  NEAR  0x30
@@ -335,14 +335,14 @@ _win_lines        DS:6982  WORD
 
 # --- routines window.c calls (not yet reconstructed) ---
 _is_text_char     CS:164B  NEAR  0x3E
-_free_layer       CS:D087  NEAR
-_show_layer       CS:D09D  NEAR
-_show_rect_pic    CS:D11E  NEAR
-_show_rect        CS:D158  NEAR
-_scroll_up        CS:D7C5  NEAR
-_file_read        CS:DA79  NEAR
-_file_write       CS:DA8D  NEAR
-_draw_text        CS:DB0B  NEAR
+_free_layer       CS:D087  NEAR  0x16
+_show_layer       CS:D09D  NEAR  0x15
+_show_rect_pic    CS:D11E  NEAR  0x3A
+_show_rect        CS:D158  NEAR  0x2F
+_scroll_up        CS:D7C5  NEAR  0x81
+_file_read        CS:DA79  NEAR  0x14
+_file_write       CS:DA8D  NEAR  0x14
+_draw_text        CS:DB0B  NEAR  0x95
 
 # --- screen panels (panel.c) ---
 _open_window      CS:47EE  NEAR  0x304
@@ -504,8 +504,8 @@ _pick_more_region DS:2212  BYTE
 _item_name        CS:72AE  NEAR  0x4F
 _confirm          CS:72FD  NEAR  0xAC
 _give_item        CS:73A9  NEAR  0x101
-_use_item         CS:D846  NEAR
-_item_extra       CS:D9BC  NEAR
+_use_item         CS:D846  NEAR  0x13C
+_erase_soft       CS:D9BC  NEAR  0x5C
 _cur_item         DS:C946  BYTE
 _last_item        DS:4BF3  BYTE
 _cur_index        DS:A86A  WORD
@@ -693,7 +693,7 @@ _script_stop      DS:8D02  WORD
 _script_more      DS:5EA6  BYTE
 _script_end_title DS:5EC6  BYTE
 _script_end       DS:5ED6  BYTE
-_redraw_view      CS:D989  NEAR
+_inv_use          CS:D989  NEAR
 _site_handler     CS:0BCF  FAR   0x95C
 _cur_site         DS:2446  WORD
 _link_res_fmt     DS:5E9C  BYTE
@@ -990,3 +990,178 @@ _soft_more        DS:5950  BYTE
 _soft_exit        DS:5956  BYTE
 _soft_bad_title   DS:595C  BYTE
 _soft_bad         DS:5964  BYTE
+# lowlevel.asm
+_far_clear_slots  CS:DBA0  NEAR  0x4
+_mouse_read       CS:DBF6  NEAR  0x14
+_mouse_none       CS:DC0A  NEAR  0xC
+_int1b_handler    CS:DC4F  NEAR  0x1
+_int24_ds         CS:DC6E  WORD
+_int24_handler    CS:DC70  NEAR  0x17
+_set_cursor       CS:DCCD  NEAR  0x15
+_mouse_poll_fn    DS:3F7E  WORD
+_old_int1b        DS:3F81  DWORD
+_text_colors      DS:4BA1  BYTE
+_text_stride      DS:4BA5  WORD
+_text_back        DS:4BA7  WORD
+_old_int24        DS:4BA9  DWORD
+_jcc_ops          DS:4B9D  BYTE
+# items.asm
+_use_on_target    CS:D982  NEAR  0x3A
+_use_consumable   CS:DA18  NEAR  0x18
+_toggle_item      CS:DA30  NEAR  0x14
+_item_message     CS:DA44  NEAR  0x22
+_target_mode      DS:4C74  BYTE
+_use_kind         DS:4CCB  BYTE
+_use_class        DS:4CCC  BYTE
+_toggle_flag      DS:4C19  BYTE
+_item_msgs        DS:3EA8  WORD
+_txt_erase        DS:3F52  BYTE
+_use_handlers     DS:3F58  WORD
+_soft_handlers    DS:3F5E  WORD
+_cyber_handlers   DS:3F78  WORD
+# blit.asm
+_blit             CS:D4F2  NEAR  0x2D3
+_blit_mask        CS:D575  NEAR
+_blit_mask_odd    CS:D5F3  NEAR
+_blit_xlat        CS:D6AC  NEAR
+_blit_xlat_odd    CS:D6FA  NEAR
+_blit_copy        CS:D778  NEAR
+_src_ofs          DS:3D76  WORD
+_dst_ofs          DS:3D78  WORD
+_blit_src         DS:3D7A  DWORD
+_blit_dst         DS:3D7E  DWORD
+_mask_left        DS:3D82  WORD
+_mask_right       DS:3D84  WORD
+_src_skip         DS:3D86  WORD
+_dst_skip         DS:3D88  WORD
+_blit_words       DS:3D8A  WORD
+_blit_rows        DS:3D8C  WORD
+_blit_x           DS:3D8E  WORD
+_blit_mode        DS:3D90  WORD
+_mask_tbl         DS:3D92  BYTE
+_blit_jumps       DS:3E92  WORD
+_fill_rows        DS:3E9E  WORD
+_colour_tbl       DS:3EA0  WORD
+_colour_step      DS:3EA2  WORD
+_colour_phase     DS:3EA4  BYTE
+_rows_left        DS:3EA6  WORD
+_frame_buf        SEG_1115:0004  BYTE
+# layers.asm
+_layer_pos        CS:D187  NEAR  0x1F
+_layer_dirty      CS:D1A6  NEAR  0xB6
+_layer_rect       CS:D25C  NEAR  0x3F
+_redraw_rows      CS:D29B  NEAR  0xF4
+_draw_layer       CS:D38F  NEAR  0xDC
+_clip_to_rows     CS:D46B  NEAR  0x86
+_layers           DS:3BD4  BYTE
+_layers_end       DS:3D4A  WORD
+_dirty_x0         DS:3D4C  WORD
+_dirty_y0         DS:3D4E  WORD
+_dirty_x1         DS:3D50  WORD
+_dirty_y1         DS:3D52  WORD
+_dirty_w          DS:3D54  WORD
+_dirty_h          DS:3D56  WORD
+_lrect_x0         DS:3D58  WORD
+_lrect_y0         DS:3D5A  WORD
+_lrect_x1         DS:3D5C  WORD
+_lrect_y1         DS:3D5E  WORD
+_lrect_w          DS:3D60  WORD
+_lrect_h          DS:3D62  WORD
+_cur_layer        DS:3D64  WORD
+_lmask_tbl        DS:3D66  WORD
+_rmask_tbl        DS:3D6E  WORD
+# setup.c
+_setup_draw       CS:DE86  NEAR  0xEF
+_setup_show       CS:DF75  NEAR  0x153
+_get_key          CS:E0C8  NEAR  0x11
+_set_attr         CS:E0D9  NEAR  0xD
+_text_at          CS:E0E6  NEAR  0x43
+_setup_col        DS:4CD8  WORD
+_setup_row        DS:4CDA  WORD
+_setup_rows       DS:4CDC  WORD
+_setup_opts0      DS:4CE2  WORD
+_setup_opts1      DS:4CE8  WORD
+_setup_opts2      DS:4CF4  WORD
+_setup_attrs      SEG_1115:0000  BYTE
+segof__setup_attrs DS:6516  WORD
+_text_attr        DS:8D00  WORD
+_setup_msg0       DS:632F  BYTE
+_setup_msg1       DS:6343  BYTE
+_setup_cfg        DS:635A  BYTE
+_setup_msg2       DS:6365  BYTE
+_setup_title0     DS:639A  BYTE
+_setup_title1     DS:63AA  BYTE
+_setup_title2     DS:63B8  BYTE
+_setup_head0      DS:63EF  BYTE
+_setup_head1      DS:63FF  BYTE
+_setup_head2      DS:640D  BYTE
+_setup_help0      DS:6447  BYTE
+_setup_help1      DS:6481  BYTE
+_setup_help2      DS:64B9  BYTE
+_setup_help3      DS:64E8  BYTE
+# wrap.c
+_code_len         SEG_0FD0:01A0  FAR  0x2B
+_code_text        SEG_0FD0:01CB  FAR  0x2D
+_wstrlen          SEG_0FD0:01F8  FAR  0x22
+_wcopy            SEG_0FD0:021A  FAR  0x23
+_wstrcpy          SEG_0FD0:023D  FAR  0x1D
+_wrap_width       DS:69D0  WORD
+_wrap_src         DS:69D2  WORD
+_wrap_dst         DS:69D4  WORD
+_wrap_line        DS:A594  WORD
+# unpack.asm
+_read_tree        SEG_0FF5:0044  NEAR  0x2E
+_read_bits8       SEG_0FF5:0072  NEAR  0xE
+_next_bit         SEG_0FF5:0080  NEAR  0x22
+_build_tables     SEG_0FF5:00A2  NEAR  0xBF
+_decode_next      SEG_0FF5:01B9  NEAR  0x8C
+_unpack_sum       SEG_0FF5:0245  NEAR  0x5D
+_sum_next         SEG_0FF5:02A2  NEAR  0xB5
+_restart_bits     SEG_0FF5:0357  NEAR  0x25
+_load_bits        SEG_0FF5:037C  NEAR  0x30
+_refill           SEG_0FF5:03AC  NEAR  0x28
+_bad_data         SEG_0FF5:03D4  NEAR  0x39
+_src_memory       SEG_0FF5:040D  NEAR  0x13
+_src_file         SEG_0FF5:0420  NEAR  0x6
+_unp_buf          DS:25B6  BYTE
+_unp_bits         DS:27B6  WORD
+_unp_nbits        DS:27B8  WORD
+_unp_pos          DS:27BA  WORD
+_unp_left         DS:27BC  DWORD
+_unp_codes        DS:27C0  WORD
+_unp_fast         DS:2BC0  WORD
+_unp_long         DS:2FC0  WORD
+_unp_masks        DS:3BC0  BYTE
+_unp_prefix       DS:3BC9  BYTE
+_unp_count        DS:3BCA  WORD
+_unp_total        DS:3BCC  WORD
+_unp_mem          DS:3BCE  DWORD
+_unp_from_mem     DS:3BD2  BYTE
+_unp_sum          DS:3BD3  BYTE
+# sound.asm
+_old_int8         SEG_1037:0006  DWORD  0x4
+_snd_int8         SEG_1037:0068  FAR  0x3E
+_snd_update       SEG_1037:00A6  NEAR  0x6C
+_voice_step       SEG_1037:0112  NEAR  0x91
+_seq_run          SEG_1037:01A3  NEAR  0x11F
+_snd_tick         SEG_16F2:0000  BYTE
+_snd_busy         SEG_16F2:0001  BYTE
+_snd_count        SEG_16F2:0002  BYTE
+_snd_vsize        SEG_16F2:0003  BYTE
+_snd_song         SEG_16F2:0004  WORD
+_snd_cur          SEG_16F2:0006  WORD
+_snd_voices       SEG_16F2:0008  WORD
+_snd_notes        SEG_16F2:000A  WORD
+_snd_ret          SEG_16F2:000C  WORD
+_snd_lengths      SEG_16F2:000E  BYTE
+_snd_ops          SEG_16F2:0021  WORD
+_snd_voice        SEG_16F2:002D  BYTE
+_snd_freqs        SEG_16F2:01AD  WORD
+_snd_speaker      SEG_16F2:01C5  WORD
+_snd_songs        SEG_16F2:01D0  WORD
+_op_loop          SEG_1037:01C6  NEAR
+_op_voice         SEG_1037:01DD  NEAR
+_op_reset         SEG_1037:01E6  NEAR
+_op_set           SEG_1037:0217  NEAR
+_op_return        SEG_1037:0237  NEAR
+_op_call          SEG_1037:023E  NEAR

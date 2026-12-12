@@ -28,20 +28,23 @@
   },
   {
    "name": "SEG_0FF5",
+   "source": "UNPACK_TEXT",
    "class": "CODE",
    "align": "BYTE",
    "start": "0x0ff5a",
-   "end": "0x1037a"
+   "end": "0x10376"
   },
   {
    "name": "SEG_1037",
+   "source": "SOUND_TEXT",
    "class": "CODE",
    "align": "BYTE",
-   "start": "0x1037a",
+   "start": "0x10376",
    "end": "0x10690"
   },
   {
    "name": "SEG_1069",
+   "source": "ENTRIES_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x10690",
@@ -49,6 +52,7 @@
   },
   {
    "name": "SEG_10D5",
+   "source": "TEXTBUF_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x10d50",
@@ -56,6 +60,7 @@
   },
   {
    "name": "SEG_1115",
+   "source": "FRAME_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x11150",
@@ -63,6 +68,7 @@
   },
   {
    "name": "SEG_16F2",
+   "source": "SOUND_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x16f20",
@@ -70,6 +76,7 @@
   },
   {
    "name": "SEG_18B5",
+   "source": "DRIVER_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x18b50",
@@ -77,6 +84,7 @@
   },
   {
    "name": "SEG_1900",
+   "source": "CURSOR_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x19000",
@@ -84,6 +92,7 @@
   },
   {
    "name": "SEG_1919",
+   "source": "SCREEN_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x19190",
@@ -91,6 +100,7 @@
   },
   {
    "name": "SEG_20ED",
+   "source": "WINBUF_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x20ed0",
@@ -98,6 +108,7 @@
   },
   {
    "name": "SEG_2B2E",
+   "source": "PANEL_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x2b2e0",
@@ -105,6 +116,7 @@
   },
   {
    "name": "SEG_2C8F",
+   "source": "IMAGES_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x2c8f0",
@@ -112,6 +124,7 @@
   },
   {
    "name": "SEG_3BB2",
+   "source": "TAILS_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x3bb20",
@@ -119,6 +132,7 @@
   },
   {
    "name": "SEG_3BD8",
+   "source": "ROOM_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x3bd80",
@@ -126,6 +140,7 @@
   },
   {
    "name": "SEG_4002",
+   "source": "ROOMGFX_DATA",
    "class": "FAR_DATA",
    "align": "PARA",
    "start": "0x40020",

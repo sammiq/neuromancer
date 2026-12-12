@@ -159,7 +159,7 @@ extern void win_set_clip(int, int, int, int);
 extern int tolower(int);
 extern int mouse_in_region(struct region *);
 extern void flash_first_region(void);
-extern void redraw_view(void);
+extern void inv_use(void);
 void run_script(int);
 void script_line(int, int, int, int);
 void script_op4(unsigned char *);
@@ -992,7 +992,7 @@ again:
             saved = menu_lock;
             menu_lock = 1;
             flash_first_region();
-            redraw_view();
+            inv_use();
             menu_lock = saved;
             goto again;
         }
@@ -1002,7 +1002,7 @@ again:
         saved = menu_lock;
         menu_lock = 1;
         flash_first_region();
-        redraw_view();
+        inv_use();
         menu_lock = saved;
         goto again;
     }
@@ -1719,7 +1719,7 @@ start:
             no_tail = 0;
             return;
         case 1:
-            redraw_view();
+            inv_use();
             break;
         case 2:
             cyber_key2();
@@ -2199,7 +2199,7 @@ int ice_fight(void)
                             *cyber_gfx = -1;
                         break;
                     case 1:
-                        redraw_view();
+                        inv_use();
                         break;
                     case 2:
                         cyber_key2();

@@ -2,6 +2,7 @@
 # Build NEURO.EXE from source and compare it with the original.
 #
 # Inputs:  orig/dos/neuro.exe (user's own copy), src/, tools/MSC50, tools/MASM50
+# Sources: src/dos/*.c (MSC 5.0) and src/dos/*.asm (hand-written, MASM 5.0)
 # Outputs: work/build/NEURO.EXE (unpacked) and work/build/NEUROP.EXE (packed)
 #
 # Stage 0 (scaffold): every byte not yet reconstructed comes from the user's
@@ -17,7 +18,7 @@ mkdir -p "$b"
 # Compiler flags Interplay used (confirmed by byte-matching): small model,
 # no stack checks.  Optimisation differs per original source file, so each
 # .c file names its own switches on a "/* cflags: ... */" first line.
-CFLAGS="/c /AS /Gs /Zl /Fa"
+CFLAGS="/c /Gs /Zl /Fa"     # plus /AS unless the file names a model
 
 # Compile reconstructed C to assembly listings (spliced into the scaffold).
 mkdir -p "$b/c"
@@ -30,10 +31,21 @@ for src in "$root"/src/dos/*.c; do
     cp "$src" "$base.C"
     extra=$(sed -n '1s|^/\* cflags: *\(.*[^ ]\) *\*/$|\1|p' "$src")
     [ -n "$extra" ] || { echo "$src: first line must be /* cflags: ... */"; exit 1; }
-    "$msc" cl $CFLAGS $extra /IC:\\INCLUDE "$base.C" > "$base.log" 2>&1
+    model=/AS
+    case " $extra " in *" /A"*) model= ;; esac
+    "$msc" cl $CFLAGS $model $extra /IC:\\INCLUDE "$base.C" > "$base.log" 2>&1
     lst=$(ls | grep -i "^$base.asm$" || true)
     [ -n "$lst" ] || { cat "$base.log"; exit 1; }
     listings="$listings $b/c/$lst"
+done
+
+# Hand-written assembly sources are spliced the same way as the listings.
+mkdir -p "$b/asm"
+rm -f "$b"/asm/*
+for src in "$root"/src/dos/*.asm; do
+    [ -e "$src" ] || continue
+    cp "$src" "$b/asm/"
+    listings="$listings $b/asm/$(basename "$src")"
 done
 
 python3 -I "$root/tools/scripts/gen_blob_asm.py" "$root/src/layout.json" \

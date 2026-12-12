@@ -48,9 +48,9 @@ extern int setjmp(int *);
 extern void init_tables(void);
 extern void load_file(char *, void far *);
 extern void setup_screen(void);
-extern void video_init(void);
+extern void hook_int1b(void);
 extern void layers_init(void);
-extern void set_palette(int);
+extern void mouse_init(int);
 extern void new_game(void);
 extern void load_menu(void);
 extern void enter_cmd(int);
@@ -105,7 +105,7 @@ int main(int argc, char **argv)
             setup_screen();
     }
     scroll_speed = cyber_no_draw == 0 ? 2 : 8;
-    video_init();
+    hook_int1b();
     drv = (long)(char far *)&drv_blob;
     drv = (drv + 0x10000L) & 0xffff0000L;
     load_file(drv_names[video_mode], (void far *)drv);
@@ -116,7 +116,7 @@ int main(int argc, char **argv)
     layers_init();
     sound_init();
     if (mouse_present)
-        set_palette(mouse_present - 1);
+        mouse_init(mouse_present - 1);
     load_anim(res_cursor, (void far *)&cursor_sprite);
     load_bank(0);
     if (mouse_present)

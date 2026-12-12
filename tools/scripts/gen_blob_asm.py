@@ -108,22 +108,42 @@ def _load_symbol_file(path, segs):
     return syms
 
 
-def parse_listing(path, tag):
+def parse_listing(path, tag, seg_names=None):
     """Return (code_lines, public_names, extern_names) from a cl /Fa listing."""
     lines = open(path, errors="replace").read().replace("\r", "").split("\n")
     code, publics, externs = [], set(), set()
+    data_blocks = []  # hand-written data: (segment, lines) per SEGMENT block
+    in_data = None
     segwords = {}     # $Tnnnnn -> label of the original segment word
     in_code = in_const = False
+    # code segments: _TEXT, or NAME_TEXT for far code (medium model); the
+    # code is spliced by address, whatever segment it is in
+    code_segs = {m.group(1) for m in (re.match(r"\s*(\w+)\s+SEGMENT\b.*'CODE'", l) for l in lines) if m}
+    code_segs.add("_TEXT")
+    hand = hand_written(path)
     for ln in lines:
         s = ln.strip()
         if re.match(r"EXTRN\s", s):
             externs.add(s.split()[1].split(":")[0])
             continue
-        if re.match(r"_TEXT\s+SEGMENT\b", s):
-            in_code = True
+        m = re.match(r"(\w+)\s+(SEGMENT|ENDS)\b", s)
+        if m and m.group(1) in code_segs:
+            in_code = m.group(2) == "SEGMENT"
             continue
-        if re.match(r"_TEXT\s+ENDS\b", s):
-            in_code = False
+        if hand and m:
+            # a data segment of a hand-written source
+            if m.group(2) == "SEGMENT":
+                in_data = m.group(1)
+                data_blocks.append((in_data, []))
+            else:
+                in_data = None
+            continue
+        if in_data:
+            t = s.split(";")[0].rstrip() if not re.search(r"'[^']*;", s) else s
+            if t.startswith("PUBLIC"):
+                publics.add(t.split()[1])
+            elif t:
+                data_blocks[-1][1].append(t)
             continue
         if re.match(r"CONST\s+SEGMENT\s*$", s):
             in_const = True
@@ -143,7 +163,12 @@ def parse_listing(path, tag):
             continue
         if re.match(r"(_DATA|CONST|_BSS)\s+SEGMENT\b", s) and "PUBLIC" not in s:
             raise SystemExit(f"{path}: data in listing not supported yet ({s})")
-        if not in_code or s.startswith("ASSUME") or not s:
+        if hand and not in_code and s.startswith("ASSUME"):
+            code.append(ln)   # the file's own assumptions, for its code
+            continue
+        if not in_code or not s or s.startswith(";"):
+            continue
+        if s.startswith("ASSUME") and not hand:
             continue
         if s.startswith("PUBLIC"):
             publics.add(s.split()[1])
@@ -151,7 +176,105 @@ def parse_listing(path, tag):
         # make compiler-local labels ($F123, $EX45, ...) unique per listing
         ln = re.sub(r"\$([A-Z]*\d+)", lambda m: f"${m.group(1)}_{tag}", ln)
         code.append(ln)
-    return code, publics, externs
+    if hand:
+        # hand-written: comments may mention anything, so drop them
+        code = [ln.split(";")[0].rstrip() for ln in code]
+        # its own names for segments (in ASSUME) become the layout's
+        if seg_names:
+            pat = re.compile(r"\b(" + "|".join(map(re.escape, seg_names)) + r")\b")
+            code = [pat.sub(lambda m: seg_names[m.group(1)], ln) if "ASSUME" in ln else ln
+                    for ln in code]
+        code = local_labels([ln for ln in code if ln], publics, tag)
+    return code, publics, externs, [b for b in data_blocks if b[1]]
+
+
+def splice_data(segsrc, lines, seg_names, segs, by_name, all_addrs, img, sites,
+                spliced, defined, data_names):
+    """Splice a data block of a hand-written source.  Every label in it must
+    be in symbols.txt; each object runs from its label to the next known
+    symbol (or the segment's end).  'name ORIGINAL' stands for the object's
+    bytes in the user's EXE (game content is never written in source).
+    'dd name' (a far pointer) is written without its segment fixup, which
+    the relocation records supply.  Returns the number of segment words
+    left to the relocation records."""
+    segname = seg_names.get(segsrc, segsrc)
+    sg = next((x for x in segs if x["name"] == segname), None)
+    if sg is None:
+        raise SystemExit(f"data segment {segsrc}: not in layout.json (give it a \"source\" name)")
+    chunks, cur = [], None
+    for ln in lines:
+        m = re.match(r"(\w+)\s+(LABEL|DB|DW|DD|ORIGINAL)\b", ln, re.I)
+        if m:
+            name = m.group(1)
+            if name not in by_name:
+                raise SystemExit(f"data label {name} needs an address in symbols.txt")
+            a = by_name[name]["addr"]
+            defined.add(name)
+            if cur is None or a != cur[0]:
+                cur = (a, [])
+                chunks.append(cur)
+            cur[1].append(f"PUBLIC {name}")
+        elif cur is None:
+            if any(c[0] == sg["start"] for c in chunks) or chunks:
+                raise SystemExit(f"{segsrc}: data before the first label")
+            cur = (sg["start"], [])
+            chunks.append(cur)
+        cur[1].append(ln)
+    nrel = 0
+    for a, body in chunks:
+        if not sg["start"] <= a < sg["end"]:
+            raise SystemExit(f"{segsrc}: object at {a:#x} is outside {segname}")
+        end = next((b for b in all_addrs if b > a), sg["end"])
+        end = min(end, sg["end"])
+        size = end - a
+        out = []
+        for ln in body:
+            m = re.match(r"(\w+)\s+ORIGINAL\s*$", ln, re.I)
+            if m:
+                if [l for l in body if not l.startswith("PUBLIC")] != [ln]:
+                    raise SystemExit(f"{m.group(1)}: ORIGINAL must be the whole object")
+                data = img[a:end]
+                nrel += sum(1 for x in range(a, end) if x in sites)
+                out.append(f"{m.group(1)} LABEL BYTE")
+                for i in range(0, len(data), 16):
+                    out.append("\tdb " + ",".join(f"{b:03X}h" for b in data[i:i + 16]))
+                continue
+            m = re.match(r"((?:\w+\s+)?)DD\s+(\w+)\s*$", ln, re.I)
+            if m and not m.group(2)[0].isdigit():
+                t = m.group(2)
+                off = f"OFFSET DGROUP:{t}" if t in data_names else f"OFFSET {t}"
+                out.append(f"{m.group(1)}dw {off}")
+                out.append("\tdw 0")
+                nrel += 1
+                continue
+            out += group_offsets([ln], data_names)
+        spliced[a] = (size, out)
+    return nrel
+
+
+def hand_written(path):
+    """A source in src/dos/*.asm rather than a compiler listing."""
+    head = open(path, errors="replace").read(2000).split("\n")
+    return not any(re.match(r"\s*TITLE\s+\S+\.C\s*$", l, re.I) for l in head)
+
+
+def local_labels(code, publics, tag):
+    """Hand-written sources share one BLOB.ASM: give their labels that are
+    not PUBLIC a per-file suffix so that two files may use the same name."""
+    names = set()
+    for ln in code:
+        m = re.match(r"(\w+):", ln) or re.match(r"(\w+)\s+(LABEL|DW|DB|DD|EQU|=)\b", ln, re.I)
+        if m and m.group(1) not in publics:
+            names.add(m.group(1))
+    if not names:
+        return code
+    pat = re.compile(r"\b(" + "|".join(map(re.escape, sorted(names))) + r")\b")
+    out = []
+    for ln in code:
+        c = ln.find(";")
+        head, tail = (ln, "") if c < 0 else (ln[:c], ln[c:])
+        out.append(pat.sub(lambda m: f"{m.group(1)}_L{tag}", head) + tail)
+    return out
 
 
 def group_offsets(code, data_names):
@@ -176,7 +299,7 @@ def segment_placeholders(code):
             out += ["\tdb\t09Ah", f"\tdw\t{m.group(1)}", "\tdw\t0"]
             n += 1
             continue
-        if re.search(r"\bSEG\s+\w|\bDGROUP\b(?!:)", ln):
+        if re.search(r"\bSEG\s+\w|\bDGROUP\b(?!:)", ln) and not re.match(r"\s*ASSUME\b", ln):
             if not re.match(r"^\s*mov\s", ln):
                 raise SystemExit(f"segment reference not supported yet: {ln.strip()}")
             ln = re.sub(r"\bSEG\s+\w+|\bDGROUP\b(?!:)", "0", ln)
@@ -192,9 +315,15 @@ def logic_imm16(code):
     and write the real value."""
     out = []
     for ln in code:
-        m = re.match(r"\t(and|or|xor)\t(WORD PTR [^,]+|bx|cx|dx|si|di|bp|sp),(-?\d+)\s*(;.*)?$", ln)
-        if m and -128 <= int(m.group(3)) <= 127:
-            op, dst, v = m.group(1), m.group(2), int(m.group(3)) & 0xFFFF
+        m = re.match(r"\t(and|or|xor)\t(WORD PTR [^,]+|bx|cx|dx|si|di|bp|sp),(-?\d+|\d[0-9A-Fa-f]*[hH])\s*(;.*)?$", ln)
+        v = None
+        if m:
+            t = m.group(3)
+            v = int(t[:-1], 16) if t[-1] in "hH" else int(t)
+            if v >= 0xFF80:
+                v -= 0x10000
+        if m and -128 <= v <= 127:
+            op, dst, v = m.group(1), m.group(2), v & 0xFFFF
             out += [f"\t{op}\t{dst},7F7Fh", "\tORG\t$-2", f"\tdw\t0{v:04X}h"]
         else:
             out.append(ln)
@@ -236,6 +365,8 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
     for s in segs:
         frame_name.setdefault(s["start"] >> 4, in_group.get(s["name"], s["name"]))
 
+    # every object boundary (not addresses formed past an object's frame)
+    all_addrs = sorted({x["addr"] for x in syms if not x.get("beyond")})
     beyond = {x["name"]: x["beyond"] for x in syms if x.get("beyond")}
     anchors = {}
     for seg, _ in beyond.values():
@@ -256,24 +387,31 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
         return [pat.sub(fix, seg_pat.sub(lambda m: f"SEG {beyond[m.group(1)][0]}_org", ln))
                 for ln in code]
 
+    seg_names = {s["source"]: s["name"] for s in segs if "source" in s}
     spliced = {}      # addr -> (size, code lines)
+    data_blocks = []  # (segment, lines) from hand-written data sources
     far_calls = 0     # segment words left for the relocation records
     defined = set()
+    dgroup = [x for x in segs if in_group.get(x["name"]) == "DGROUP"]
+    data_names = {x["name"] for x in syms if x["type"] in ("BYTE", "WORD", "DWORD")
+                  and any(d["start"] <= x["addr"] < d["end"] for d in dgroup)}
     for i, lst in enumerate(listings):
-        code, publics, externs = parse_listing(lst, i)
+        code, publics, externs, blocks = parse_listing(lst, i, seg_names)
+        data_blocks += blocks
         code = beyond_refs(code)
         skip = set()  # functions compiled here whose original bytes are kept
+        procs = {m.group(1) for m in (re.match(r"\s*(\w+)\s+PROC\b", ln) for ln in code) if m}
         for name in publics:
             if name in by_name and by_name[name].get("unmatched"):
                 skip.add(name)
                 continue
-            if name not in by_name or not by_name[name]["size"]:
-                raise SystemExit(f"{lst}: {name} needs an address and size in symbols.txt")
+            if name not in by_name or (name in procs and not by_name[name]["size"]):
+                raise SystemExit(f"{lst}: {name} needs an address{' and size' if name in procs else ''} in symbols.txt")
             defined.add(name)
-        dgroup = [x for x in segs if in_group.get(x["name"]) == "DGROUP"]
-        data_names = {x["name"] for x in syms if x["type"] in ("BYTE", "WORD", "DWORD")
-                      and any(d["start"] <= x["addr"] < d["end"] for d in dgroup)}
-        code = logic_imm16(rep_prefix(near_far_calls(group_offsets(code, data_names))))
+        if hand_written(lst):
+            code = logic_imm16(code)
+        else:
+            code = logic_imm16(rep_prefix(near_far_calls(group_offsets(code, data_names))))
         kept, cur = [], None
         for ln in code:   # drop the unmatched functions and their PUBLICs
             m = re.match(r"\s*(\w+)\s+PROC\b", ln)
@@ -284,17 +422,31 @@ def main(layout_path, sym_path, exe_path, packed_path, out_path, *listings):
                 kept.append(ln)
         code, nfar = segment_placeholders(kept)
         far_calls += nfar
-        cur = None
+        cur, lead = None, []
+        assume = []       # ASSUMEs in effect (hand-written code), restated per splice
         for ln in code:   # a listing may hold several functions: split at PROC
             m = re.match(r"\s*(\w+)\s+PROC\b", ln)
+            if not m:     # or at data with an address and size, e.g. in far code
+                m = re.match(r"(\w+)\s+(DB|DW|DD)\b", ln, re.I)
+                if m and not (m.group(1) in by_name and by_name[m.group(1)]["size"]):
+                    m = None
             if m:
                 cur = by_name[m.group(1)]
-                spliced[cur["addr"]] = (cur["size"], [])
+                spliced[cur["addr"]] = (cur["size"], lead or list(assume))
+                lead = []
+            if re.match(r"\s*ASSUME\b", ln):
+                assume.append(ln)
             if cur:
                 spliced[cur["addr"]][1].append(ln)
+            else:
+                lead.append(ln)   # EQUs and such before the first PROC
         missing = externs - set(by_name) - set(beyond) - {"__acrtused"}
         if missing:
             raise SystemExit(f"{lst}: unknown externals {sorted(missing)}; add them to symbols.txt")
+
+    for segsrc, lines in data_blocks:
+        far_calls += splice_data(segsrc, lines, seg_names, segs, by_name, all_addrs,
+                                 img, sites, spliced, defined, data_names)
 
     labels = {}
     for x in syms:
@@ -367,6 +519,7 @@ def emit(out, img, seg, labels, spliced):
             else:
                 out.extend(code)
             out.append(f"\t.ERRNZ ($ - {mark}) - {size}")
+            out.append("ASSUME DS:DGROUP, SS:DGROUP")
             a += size
             continue
         nxt = next((b for b in stops if b > a), end)

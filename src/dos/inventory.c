@@ -35,7 +35,7 @@ char *item_name(int);
 int confirm(void);
 void give_item(void);
 extern int use_item(struct item *);
-extern void item_extra(void);
+extern void erase_soft(void);
 
 extern int last_key;
 extern int next_room;
@@ -158,7 +158,7 @@ void inventory_menu(void)
                 }
                 break;
             case 'e':
-                item_extra();
+                erase_soft();
                 break;
             }
         } else
