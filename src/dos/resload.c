@@ -88,7 +88,7 @@ struct diskinfo {
 };
 extern struct diskinfo disk_req;
 extern unsigned _bios_disk(unsigned, struct diskinfo *);
-extern int show_message();
+extern int printf();
 extern char far panel_buf[];
 extern char fmt_no_res[], fmt_path1[], fmt_path2[];
 extern char msg_disk0[], msg_disk1[], msg_disk2[], msg_disk3[];
@@ -427,7 +427,7 @@ int res_open(char *name)
 
     res_error = 0;
     if ((n = find_resource(name)) == 0) {
-        show_message(fmt_no_res, name);
+        printf(fmt_no_res, name);
         quit_game();
     }
 again:

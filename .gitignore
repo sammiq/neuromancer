@@ -19,6 +19,10 @@
 # Anything extracted or derived from the game: unpacked EXE, resources, text
 /work/
 
+# The game's own content from NEURO.EXE (text, music, tables) as readable
+# source: needed to build, but copyrighted, so it stays local
+/src/dos/content/
+
 # Safety net: never commit disk images, archives or binaries anywhere,
 # whatever directory they end up in
 *.[dD]64

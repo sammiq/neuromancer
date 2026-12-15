@@ -1,5 +1,5 @@
 {
- "comment": "Load-image layout of NEURO.EXE (unpacked). Addresses are image offsets. Contains no game data.",
+ "comment": "Load-image layout of NEURO.EXE (unpacked): the segments our sources make, as image offsets. Everything else (the C runtime's code and data, NULL, MSG, CDATA, the stack) comes from SLIBCE.LIB at link time. Contains no game data.",
  "entry": [
   "_TEXT",
   "0xe12a"
@@ -7,8 +7,9 @@
  "groups": {
   "DGROUP": [
    "_DATA",
+   "CONST",
    "_BSS",
-   "STACK"
+   "c_common"
   ]
  },
  "segments": [
@@ -17,14 +18,17 @@
    "class": "CODE",
    "align": "BYTE",
    "start": "0x00000",
-   "end": "0x0fd0c"
+   "end": "0x0e12a",
+   "reserved": "0x10",
+   "comment": "LINK reserves CS:0000-000F (DOSSEG); the C library's code follows at E12A"
   },
   {
    "name": "SEG_0FD0",
    "class": "CODE",
-   "align": "BYTE",
+   "align": "WORD",
    "start": "0x0fd0c",
-   "end": "0x0ff5a"
+   "end": "0x0ff5a",
+   "comment": "wrap.c, compiled medium model: its WRAP_TEXT is WORD aligned"
   },
   {
    "name": "SEG_0FF5",
@@ -40,7 +44,7 @@
    "class": "CODE",
    "align": "BYTE",
    "start": "0x10376",
-   "end": "0x10690"
+   "end": "0x1068d"
   },
   {
    "name": "SEG_1069",
@@ -149,26 +153,67 @@
   {
    "name": "_DATA",
    "class": "DATA",
-   "align": "PARA",
-   "start": "0x45dc0",
-   "end": "0x4c3b1"
+   "align": "WORD",
+   "start": "0x45e02",
+   "end": "0x4aaba",
+   "comment": "after the library's NULL (DS:0000-0041); the library's _DATA, CDATA and XI* follow"
+  },
+  {
+   "name": "CONST",
+   "class": "CONST",
+   "align": "WORD",
+   "start": "0x4adea",
+   "end": "0x4c2d8",
+   "comment": "the library's MSG segments follow"
   },
   {
    "name": "_BSS",
    "class": "BSS",
    "align": "WORD",
    "start": "0x4c3b2",
-   "end": "0x529d0",
-   "uninit": true
+   "end": "0x4c7cc",
+   "uninit": true,
+   "comment": "the library's _BSS follows (DS:6A0C-6A31)"
   },
   {
-   "name": "STACK",
-   "class": "STACK",
-   "align": "PARA",
-   "start": "0x529d0",
-   "end": "0x531d0",
+   "name": "XOB",
+   "class": "BSS",
+   "align": "WORD",
+   "start": "0x4c800",
+   "end": "0x4c800",
    "uninit": true,
-   "combine": "STACK"
+   "comment": "empty: the C library's exit tables (CRT0DAT); declared so that they precede c_common"
+  },
+  {
+   "name": "XO",
+   "class": "BSS",
+   "align": "WORD",
+   "start": "0x4c800",
+   "end": "0x4c800",
+   "uninit": true,
+   "comment": "empty: the C library's exit tables (CRT0DAT); declared so that they precede c_common"
+  },
+  {
+   "name": "XOE",
+   "class": "BSS",
+   "align": "WORD",
+   "start": "0x4c800",
+   "end": "0x4c800",
+   "uninit": true,
+   "comment": "empty: the C library's exit tables (CRT0DAT); declared so that they precede c_common"
+  },
+  {
+   "name": "c_common",
+   "class": "BSS",
+   "align": "PARA",
+   "start": "0x4c800",
+   "end": "0x529d0",
+   "uninit": true,
+   "comment": "communal variables, placed here explicitly (the library's __bufout and __bufin too); STACK follows"
   }
- ]
+ ],
+ "bases": {
+  "CS": "0x00000",
+  "DS": "0x45dc0"
+ }
 }

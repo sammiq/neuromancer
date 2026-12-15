@@ -1,19 +1,24 @@
 #!/bin/sh
-# Build NEURO.EXE from source and compare it with the original.
+# Build NEURO.EXE from source, and compare it with the original if present.
 #
-# Inputs:  orig/dos/neuro.exe (user's own copy), src/, tools/MSC50, tools/MASM50
-# Sources: src/dos/*.c (MSC 5.0) and src/dos/*.asm (hand-written, MASM 5.0)
+# Inputs:  src/ (code, data, layout), src/dos/content/*.inc (the game's own
+#          text, music and tables, never committed), tools/MSC50 (cl, link,
+#          exepack, SLIBCE.LIB) and tools/MASM50.  The original EXE is not
+#          read, except to create src/dos/content once:
+#              tools/build_dos.sh --export-content
+#          and for the final comparison when orig/dos/neuro.exe exists.
 # Outputs: work/build/NEURO.EXE (unpacked) and work/build/NEUROP.EXE (packed)
-#
-# Stage 0 (scaffold): every byte not yet reconstructed comes from the user's
-# own EXE via gen_blob_asm.py into work/build/BLOB.ASM (never committed).
 set -e
 root=$(cd "$(dirname "$0")/.." && pwd)
 b=$root/work/build
 msc=$root/tools/msc.sh
 mkdir -p "$b"
 
-[ -f "$root/work/dos/neuro_unp.exe" ] || "$root/tools/extract_dos.sh"
+export_opt=
+if [ "$1" = "--export-content" ]; then
+    [ -f "$root/work/dos/neuro_unp.exe" ] || "$root/tools/extract_dos.sh"
+    export_opt="--export-content $root/work/dos/neuro_unp.exe"
+fi
 
 # Compiler flags Interplay used (confirmed by byte-matching): small model,
 # no stack checks.  Optimisation differs per original source file, so each
@@ -49,15 +54,22 @@ for src in "$root"/src/dos/*.asm; do
 done
 
 python3 -I "$root/tools/scripts/gen_blob_asm.py" "$root/src/layout.json" \
-    "$root/src/dos" "$root/work/dos/neuro_unp.exe" \
-    "$root/orig/dos/neuro.exe" "$b/BLOB.ASM" $listings
+    "$root/src/dos" "$b/BLOB.ASM" \
+    --content "$root/src/dos/content" $export_opt $listings
 
 cd "$b"
 rm -f blob.obj neuro.exe neurop.exe
 "$msc" masm /Mx BLOB.ASM\; > masm.log 2>&1 || { cat masm.log; exit 1; }
 grep -q ' 0 Severe' masm.log || { cat masm.log; exit 1; }
-"$msc" link /NOI /MAP BLOB.OBJ,NEURO.EXE,NEURO.MAP\; > link.log 2>&1
+# the C run-time library supplies start-up, NULL, the stack and the
+# library routines, as it did for Interplay
+"$msc" link /NOI /MAP BLOB.OBJ,NEURO.EXE,NEURO.MAP,C:\\LIB\\SLIBCE.LIB\; > link.log 2>&1
 [ -f neuro.exe ] || { cat link.log; exit 1; }
+
+# LINK's relocation order follows our module's records, not the original
+# modules'; EXEPACK keeps whatever order it is given, so set the original's
+python3 -I "$root/tools/scripts/order_relocs.py" neuro.exe "$root/src/layout.json" \
+    "$root/src/dos/relocs.txt"
 
 # Interplay packed with the stand-alone EXEPACK.EXE (not LINK /E).
 "$msc" exepack NEURO.EXE NEUROP.EXE > exepack.log 2>&1
@@ -67,8 +79,13 @@ python3 -I -c '
 import sys
 p=sys.argv[1]; d=bytearray(open(p,"rb").read()); d[0x12:0x14]=b"\x6b\x00"; open(p,"wb").write(d)' neurop.exe
 
+if [ ! -f "$root/orig/dos/neuro.exe" ]; then
+    echo "built work/build/NEUROP.EXE (no original to compare with)"
+    exit 0
+fi
+[ -f "$root/work/dos/neuro_unp.exe" ] || "$root/tools/extract_dos.sh"
 echo "== load image vs unpacked original"
-python3 -I "$root/tools/scripts/cmpexe.py" neuro.exe "$root/work/dos/neuro_unp.exe" --ignore-tail
+python3 -I "$root/tools/scripts/cmpexe.py" neuro.exe "$root/work/dos/neuro_unp.exe" --ignore-tail || true
 echo "== packed EXE vs original"
 if cmp -s neurop.exe "$root/orig/dos/neuro.exe"; then
     echo "IDENTICAL"

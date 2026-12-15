@@ -12,21 +12,63 @@
 SOUND_TEXT	SEGMENT  BYTE PUBLIC 'CODE'
 SOUND_TEXT	ENDS
 SOUND_DATA	SEGMENT  PARA PUBLIC 'FAR_DATA'
-EXTRN	_snd_busy:BYTE
-EXTRN	_snd_count:BYTE
-EXTRN	_snd_cur:WORD
-EXTRN	_snd_freqs:WORD
-EXTRN	_snd_lengths:BYTE
-EXTRN	_snd_notes:WORD
-EXTRN	_snd_ops:WORD
-EXTRN	_snd_ret:WORD
-EXTRN	_snd_song:WORD
-EXTRN	_snd_songs:WORD
-EXTRN	_snd_speaker:WORD
-EXTRN	_snd_tick:BYTE
-EXTRN	_snd_voice:BYTE
-EXTRN	_snd_voices:WORD
-EXTRN	_snd_vsize:BYTE
+_snd_tick	db	13		; timer ticks left until the old handler runs
+_snd_busy	db	0		; 1 while sound_play sets up the voices
+_snd_count	db	0		; voices left in a loop
+_snd_vsize	db	30h		; bytes per voice
+_snd_song	dw	0		; song playing (0: none)
+_snd_cur	dw	0		; voice whose sequence is running
+_snd_voices	dw	0		; OFFSET _snd_voice, set each tick
+_snd_notes	dw	0		; OFFSET _snd_freqs, set each tick
+_snd_ret	dw	0		; return address of a called sequence (FC/FB)
+; note lengths in ticks per unit, by the low 5 bits of a note byte
+_snd_lengths	db	0, 0, 0, 2, 0, 3, 4, 0, 6, 8
+	db	0, 12, 16, 0, 24, 32, 0, 48, 64
+; sequence opcodes FA-FF
+_snd_ops	dw	_op_reset, _op_return, _op_call, _op_voice, _op_loop, _op_set
+_snd_voice	db	4 * 30h dup (0)
+	db	0C0h dup (0)	; unused
+; timer 2 divisors of the lowest octave (C = 32.7 Hz) upwards; each higher
+; octave shifts them right once more
+_snd_freqs	dw	8E84h, 8684h, 7EF7h, 77D7h, 714Fh, 6AC4h
+	dw	64C6h, 5F1Eh, 59C7h, 54BDh, 4FFCh, 4B7Eh
+_snd_speaker	dw	0		; voice driving the speaker this tick
+	db	9 dup (0)
+; songs: a sequence for each of the four voices
+_snd_songs	LABEL	WORD
+	dw	_seq_silence, _seq_silence, _seq_silence, _seq_silence	; 0
+	dw	_seq_song1, _seq_silence, _seq_silence, _seq_silence	; 1
+	dw	_seq_song2, _seq_silence, _seq_silence, _seq_silence	; 2
+	dw	_seq_song3, _seq_silence, _seq_silence, _seq_silence	; 3
+	dw	_seq_song4, _seq_silence, _seq_silence, _seq_silence	; 4
+	dw	_seq_song5, _seq_silence, _seq_silence, _seq_silence	; 5
+	dw	_seq_song6, _seq_silence, _seq_silence, _seq_silence	; 6
+	dw	_seq_song7, _seq_silence, _seq_silence, _seq_silence	; 7
+	dw	_seq_song8, _seq_silence, _seq_silence, _seq_silence	; 8
+	dw	_seq_song9, _seq_silence, _seq_silence, _seq_silence	; 9
+	dw	_seq_song10, _seq_silence, _seq_silence, _seq_silence	; 10
+	dw	_seq_song11, _seq_silence, _seq_silence, _seq_silence	; 11
+	dw	_seq_song12, _seq_silence, _seq_silence, _seq_silence	; 12
+	dw	_seq_song13, _seq_silence, _seq_silence, _seq_silence	; 13
+	dw	_seq_song14, _seq_silence, _seq_silence, _seq_silence	; 14
+; music: vibrato waves, envelopes and sequences (game content, read from
+; src/dos/content/sound.inc, never committed)
+_snd_waves	ORIGINAL
+_seq_silence	ORIGINAL
+_seq_song1	ORIGINAL
+_seq_song2	ORIGINAL
+_seq_song3	ORIGINAL
+_seq_song4	ORIGINAL
+_seq_song5	ORIGINAL
+_seq_song6	ORIGINAL
+_seq_song7	ORIGINAL
+_seq_song8	ORIGINAL
+_seq_song9	ORIGINAL
+_seq_song10	ORIGINAL
+_seq_song11	ORIGINAL
+_seq_song12	ORIGINAL
+_seq_song13	ORIGINAL
+_seq_song14	ORIGINAL
 SOUND_DATA	ENDS
 	ASSUME  CS: SOUND_TEXT, DS: SOUND_DATA
 

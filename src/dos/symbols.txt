@@ -8,7 +8,7 @@
 
 # --- start-up and main loop (main.c) ---
 _main             CS:0010  NEAR  0x37F
-_main_loop        CS:038F  NEAR  0x58
+_main_loop        CS:038F  NEAR  0x59
 _init_tables      CS:24F8  NEAR  0x58
 _missing_files    DS:151A  WORD
 _cur_drive        DS:151C  WORD
@@ -59,7 +59,7 @@ _res_room_screen  DS:50AE  BYTE
 _room_frame       SEG_3BD8:000A  BYTE
 
 # --- entering a room (room.c) ---
-_clear_slots      CS:05B8  NEAR  0x3D
+_clear_slots      CS:05B8  NEAR  0x3E
 _room_init        CS:25C2  NEAR  0x35
 _cur_room         DS:004C  BYTE
 _give_flag        DS:4BBE  BYTE
@@ -190,6 +190,14 @@ _clock_tick       DS:1E40  DWORD
 _clock_minutes    DS:4BC6  WORD
 _clock_hours      DS:4BC8  BYTE
 _clock_day        DS:4BC9  BYTE
+_flag_4BF1        DS:4BF1  BYTE
+_flag_4C1F        DS:4C1F  BYTE
+_flag_4C23        DS:4C23  BYTE
+_flag_4C27        DS:4C27  BYTE
+_flag_4C29        DS:4C29  BYTE
+_flag_4C2D        DS:4C2D  BYTE
+_flag_4C59        DS:4C59  BYTE
+_flag_4C5A        DS:4C5A  BYTE
 _mouse_centre     DS:4BCC  BYTE
 _clock_flag       DS:4C10  BYTE
 _player_dead      DS:4C1B  WORD
@@ -267,7 +275,7 @@ _room_geoms       SEG_4002:0000  BYTE
 
 # --- routines walk.c calls (not yet reconstructed) ---
 _go_room          CS:0480  NEAR  0x138
-_load_bank        CS:23F8  NEAR  0xFF
+_load_bank        CS:23F8  NEAR  0x100
 _nib_tbl0         DS:0062  BYTE
 _nib_tbl1         DS:0082  BYTE
 _nib_idx0         DS:C948  BYTE
@@ -392,7 +400,7 @@ _cursor_sprite    SEG_1900:0002  BYTE
 # --- options panel (options.c) ---
 _options_menu     CS:58C2  NEAR  0xD0
 _check_code       CS:5992  NEAR  0x1DB
-_options_none     CS:5B6D  NEAR
+_options_none     CS:5B6D  NEAR  0x1
 _show_info        CS:5B6E  NEAR  0x59
 _bank_menu        CS:5BC7  NEAR  0x136
 _bank_settle      CS:5CFD  NEAR  0x8C
@@ -438,7 +446,7 @@ _entries          SEG_1069:0000  BYTE
 _database_menu    CS:665D  NEAR  0xA9
 _browse_others    CS:6706  NEAR  0xAA
 _enter_names      CS:67B0  NEAR  0x169
-_input_text       CS:6919  NEAR  0x2C6
+_input_text       CS:6919  NEAR  0x2C7
 _str_match        CS:CCE0  NEAR  0x85
 _names_title      DS:570C  BYTE
 _names_prompt     DS:5744  BYTE
@@ -547,7 +555,7 @@ _upgrade_price1   DS:2364  WORD
 _upgrade_value    DS:238C  WORD
 _upgrade_total    DS:4C87  WORD
 _buy_levels       CS:7BED  NEAR  0x196
-_show_levels      CS:7D83  NEAR  0xDE
+_show_levels      CS:7D83  NEAR  0xDF
 _level_fmt        DS:5930  BYTE
 _level_price_fmt  DS:5938  BYTE
 _level_title      DS:590E  BYTE
@@ -615,6 +623,7 @@ _have_text        DS:4C25  WORD
 _text_num         DS:4BFE  BYTE
 _text_res_fmt     DS:5D50  BYTE
 segof__text_buf   DS:5D5E  WORD
+segof_5DE6        DS:5DE6  WORD   # an unused $T word (SEG_10D5)
 _text_buf         SEG_10D5:0000  BYTE
 _run_soft15       CS:88C2  NEAR  0xEC
 _s15_line1        DS:5DE8  BYTE
@@ -633,7 +642,7 @@ _drain_fmt2       DS:5F70  BYTE
 _script_op5       CS:9928  NEAR  0x9F
 _script_op8       CS:9282  NEAR  0x188
 _reset_world      CS:940A  NEAR  0x6F
-_reset_rooms      CS:0407  NEAR  0x78
+_reset_rooms      CS:0407  NEAR  0x79
 _room_state       SEG_3BD8:0012  WORD
 _s8_wait          DS:5F76  BYTE
 _s8_none          DS:5F86  BYTE
@@ -658,7 +667,6 @@ _msg_flag0        DS:4C69  BYTE
 _msg_flag1        DS:4C46  BYTE
 _msg_flag2        DS:4C3A  BYTE
 _record_name      CS:9BE4  NEAR  0x97
-_show_message     CS:E6BC  NEAR
 _expand_buf       DS:69D6  BYTE
 _msg_exit         DS:6066  BYTE
 _msg_more         DS:606C  BYTE
@@ -815,6 +823,10 @@ _ice_pts          DS:A86C  WORD
 _ice_8cde         DS:8CDE  BYTE
 _ice_lvl          DS:A63E  BYTE
 _ice_tunes        DS:1E2C  WORD
+_ice_tune0        DS:1C00  BYTE
+_ice_tune1        DS:1CC0  BYTE
+_ice_tune2        DS:1D60  BYTE
+_ice_tune3        DS:1DDE  BYTE
 _ice_tune         DS:A8B2  WORD
 _ice_note         DS:C918  WORD
 _ice_lvls         DS:259C  BYTE
@@ -850,7 +862,7 @@ _ice_spr          DS:7B2A  BYTE
 _ice_res          DS:613C  BYTE
 _ice_fmt          DS:6148  BYTE
 _ice_say          CS:BBC8  NEAR  0x81
-_ice_final        CS:C1B8  NEAR  0x101
+_ice_final        CS:C1B8  NEAR  0x102
 
 # --- what each kind of ICE does (icetype.c) ---
 _ice_c2ba         CS:C2BA  NEAR  0x8B
@@ -1075,7 +1087,7 @@ _setup_draw       CS:DE86  NEAR  0xEF
 _setup_show       CS:DF75  NEAR  0x153
 _get_key          CS:E0C8  NEAR  0x11
 _set_attr         CS:E0D9  NEAR  0xD
-_text_at          CS:E0E6  NEAR  0x43
+_text_at          CS:E0E6  NEAR  0x44
 _setup_col        DS:4CD8  WORD
 _setup_row        DS:4CDA  WORD
 _setup_rows       DS:4CDC  WORD
@@ -1159,9 +1171,110 @@ _snd_voice        SEG_16F2:002D  BYTE
 _snd_freqs        SEG_16F2:01AD  WORD
 _snd_speaker      SEG_16F2:01C5  WORD
 _snd_songs        SEG_16F2:01D0  WORD
+_snd_waves        SEG_16F2:0248  BYTE
+_seq_silence      SEG_16F2:06B0  BYTE
+_seq_song1        SEG_16F2:06B8  BYTE
+_seq_song2        SEG_16F2:0F3C  BYTE
+_seq_song3        SEG_16F2:0F64  BYTE
+_seq_song4        SEG_16F2:0FDC  BYTE
+_seq_song5        SEG_16F2:1010  BYTE
+_seq_song6        SEG_16F2:1050  BYTE
+_seq_song7        SEG_16F2:1088  BYTE
+_seq_song8        SEG_16F2:10C8  BYTE
+_seq_song9        SEG_16F2:1104  BYTE
+_seq_song10       SEG_16F2:114C  BYTE
+_seq_song11       SEG_16F2:117C  BYTE
+_seq_song12       SEG_16F2:1194  BYTE
+_seq_song13       SEG_16F2:11C8  BYTE
+_seq_song14       SEG_16F2:122C  BYTE
 _op_loop          SEG_1037:01C6  NEAR
 _op_voice         SEG_1037:01DD  NEAR
 _op_reset         SEG_1037:01E6  NEAR
 _op_set           SEG_1037:0217  NEAR
 _op_return        SEG_1037:0237  NEAR
 _op_call          SEG_1037:023E  NEAR
+
+# --- labels of data reached only through pointer tables (data.asm, strings.asm) ---
+_walk_seq0        DS:1E4C  BYTE
+_walk_seq1        DS:1E9C  BYTE
+_walk_seq2        DS:1EEC  BYTE
+_walk_seq3        DS:1F3C  BYTE
+_item_msg0        DS:3EBA  BYTE
+_item_msg1        DS:3ECB  BYTE
+_item_msg2        DS:3EDD  BYTE
+_item_msg3        DS:3EEE  BYTE
+_item_msg4        DS:3EFC  BYTE
+_item_msg5        DS:3F0D  BYTE
+_item_msg6        DS:3F1C  BYTE
+_item_msg7        DS:3F2D  BYTE
+_item_msg8        DS:3F3D  BYTE
+_drv_cga          DS:502A  BYTE
+_drv_comp         DS:5034  BYTE
+_drv_ega          DS:503E  BYTE
+_drv_vga          DS:5048  BYTE
+_drv_tandy        DS:5052  BYTE
+_thing_msg0       DS:5984  BYTE
+_thing_msg1       DS:598E  BYTE
+_thing_msg2       DS:59AA  BYTE
+_thing_msg3       DS:59CC  BYTE
+_thing_msg4       DS:59E8  BYTE
+_thing_msg5       DS:5A08  BYTE
+_thing_msg6       DS:5A2A  BYTE
+_thing_msg7       DS:5A4C  BYTE
+_thing_msg8       DS:5A6C  BYTE
+_thing_msg9       DS:5A86  BYTE
+_thing_msg10      DS:5AA0  BYTE
+_s7_word0         DS:5BA2  BYTE
+_s7_word1         DS:5BA8  BYTE
+_s7_word2         DS:5BB2  BYTE
+_s7_word3         DS:5BBE  BYTE
+_s7_word4         DS:5BC8  BYTE
+_s7_word5         DS:5BD0  BYTE
+_s7_word6         DS:5BD8  BYTE
+_s7_word7         DS:5BE2  BYTE
+_s7_word8         DS:5BEC  BYTE
+_s7_word9         DS:5BF6  BYTE
+_s7_word10        DS:5BFE  BYTE
+_s7_word11        DS:5C04  BYTE
+_s7_word12        DS:5C0C  BYTE
+_s7_word13        DS:5C10  BYTE
+_s7_word14        DS:5C18  BYTE
+_s7_word15        DS:5C1E  BYTE
+_s7_word16        DS:5C28  BYTE
+_s7_word17        DS:5C30  BYTE
+_s7_word18        DS:5C3A  BYTE
+_s7_word19        DS:5C46  BYTE
+_s7_answer0       DS:5C52  BYTE
+_s7_answer1       DS:5C5C  BYTE
+_s7_answer2       DS:5C66  BYTE
+_s7_answer3       DS:5C72  BYTE
+_s7_answer4       DS:5C7C  BYTE
+_s7_answer5       DS:5C86  BYTE
+_s7_answer6       DS:5C8E  BYTE
+_s7_answer7       DS:5C98  BYTE
+_s7_answer8       DS:5CA2  BYTE
+_s7_answer9       DS:5CAC  BYTE
+_s7_answer10      DS:5CB4  BYTE
+_s7_answer11      DS:5CBC  BYTE
+_s7_answer12      DS:5CC4  BYTE
+_s7_answer13      DS:5CC8  BYTE
+_s7_answer14      DS:5CD0  BYTE
+_s7_answer15      DS:5CD6  BYTE
+_s7_answer16      DS:5CE2  BYTE
+_s7_answer17      DS:5CE8  BYTE
+_s7_answer18      DS:5CF0  BYTE
+_s7_answer19      DS:5CFA  BYTE
+_setup_str0       DS:62EA  BYTE
+_setup_str1       DS:62F3  BYTE
+_setup_str2       DS:62FB  BYTE
+_setup_str3       DS:62FF  BYTE
+_setup_str4       DS:630D  BYTE
+_setup_str5       DS:6311  BYTE
+_setup_str6       DS:631A  BYTE
+_setup_str7       DS:6320  BYTE
+_setup_str8       DS:6328  BYTE
+
+# --- the C library's communal buffers (_file.c), placed in c_common by us so
+# that the communal variables keep their original addresses ---
+__bufout          DS:A304  BYTE
+__bufin           DS:A644  BYTE

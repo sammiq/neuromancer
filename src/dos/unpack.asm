@@ -584,11 +584,13 @@ from_memory:
 	and	si,0Fh
 	mov	ax,DGROUP
 	mov	es,ax
+	ASSUME	ES: DGROUP
 	mov	di,OFFSET DGROUP:_unp_buf
 	mov	cx,100h
 	rep	movsw
 	mov	WORD PTR es:_unp_mem,si
 	mov	WORD PTR es:_unp_mem+2,ds
+	ASSUME	ES: NOTHING
 	mov	si,OFFSET DGROUP:_unp_buf
 	pop	di
 	pop	cx

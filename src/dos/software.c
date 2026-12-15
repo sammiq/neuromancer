@@ -181,7 +181,7 @@ int collect_records(char *, char *);
 char *record_name(char *);
 extern char *strcpy(char *, char *);
 extern char *far date_string(int);
-extern void show_message(char *);
+extern void printf(char *);
 extern void quit_game(void);
 void records_clear(void);
 int collect_msgs(unsigned char *, char *);
@@ -1535,7 +1535,7 @@ void msg_extra(int k, int y)
 
     m = msg_list[k] * 43 + msg_base;
     if (m[4]) {
-        show_message(msg_fatal);
+        printf(msg_fatal);
         wait_release();
         quit_game();
     }

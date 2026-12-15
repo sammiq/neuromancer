@@ -141,5 +141,4 @@ __ctype              DS:4F12  BYTE
 __chbuf              DS:5014  BYTE
 __fpinit             DS:501C  BYTE
 _edata               DS:65F2  BYTE
-__bufout             DS:A304  BYTE
 _end                 DS:CC10  BYTE

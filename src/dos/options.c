@@ -215,8 +215,11 @@ retry:
     }
 }
 
-/* CS:5B6D is a lone ret, so options_none is not compiled from here:
- * an empty function under /Zi gets a frame. */
+/* The options screen's do-nothing entry: an empty body compiles to a
+ * lone ret, even under /Zi (only "return;" would add a frame). */
+void options_none(void)
+{
+}
 
 void show_info(void)
 {

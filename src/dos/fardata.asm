@@ -2,8 +2,8 @@
 ; sprites, the screen and window save areas, the video driver's space.
 ; Hand-written as data (MASM 5.0), spliced by tools/scripts/gen_blob_asm.py;
 ; names are provisional.  Each segment's first bytes before its first object
-; are unused.  "name ORIGINAL" stands for game content: the build takes
-; those bytes from the user's own NEURO.EXE, so none is kept in source.
+; are unused.  "name ORIGINAL" stands for game content: the build reads it
+; from src/dos/content (never committed), so none is kept here.
 
 	TITLE	fardata.asm
 	NAME	FARDATA

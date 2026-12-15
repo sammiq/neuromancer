@@ -12,7 +12,7 @@ struct rbuf {
     int offs[1];
 };
 
-extern void show_message(char *);
+extern void printf(char *);
 extern unsigned char wait_release(void);
 extern void quit_game(void);
 extern void show_lines(char *);
@@ -230,7 +230,7 @@ char *room_event(int op, int a, int b)
     case 8:
         return room_slots + a * 4;
     default:
-        show_message(msg_bad_op);
+        printf(msg_bad_op);
         wait_release();
         quit_game();
     }
@@ -396,7 +396,7 @@ void room_enter(void)
             (*(int *)o->val)++;
             break;
         default:
-            show_message(msg_bad_script);
+            printf(msg_bad_script);
             wait_release();
             quit_game();
         }
@@ -758,7 +758,7 @@ void far site_handler(int cmd, unsigned a, int b, int c, int d)
         room_pic(a);
         break;
     default:
-        show_message(msg_bad_site);
+        printf(msg_bad_site);
         wait_release();
         quit_game();
     }
