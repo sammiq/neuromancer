@@ -1,11 +1,14 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Input polling and the game clock: CS:30BA-338E.
  * One original source file: nop pads mark both ends.  Compiled with /Zi
  * and no /O switch (frames kept, jumps to the epilogue kept), unlike
  * resfind.c which needs /Os.
  * Names are provisional, chosen from how the values are used. */
 
+#ifdef PLAT_DOS
 #include <bios.h>
+#endif
 #include <stdlib.h>
 
 extern unsigned char mouse_buttons;     /* bit 0 left, bit 1 right */
@@ -40,11 +43,11 @@ extern void flush_cursor(void);
 extern void update_timers(void);
 extern int key_event();
 extern int menu_key_event();
-extern void far sound_play(int);
+extern void FAR sound_play(int);
 
 int poll_input(void);
 void update_mouse(void);
-void far sound_event(int);
+void FAR sound_event(int);
 
 int get_key_event(void)
 {
@@ -114,8 +117,13 @@ int poll_input(void)
         health = 0;
     }
     if ((last_key = key_waiting()) != 0) {
+#ifdef PLAT_DOS
         shift_state = _bios_keybrd(_KEYBRD_SHIFTSTATUS);
         last_key = _bios_keybrd(_KEYBRD_READ);
+#else
+        shift_state = plat_shift_state();
+        last_key = plat_read_key();
+#endif
         if ((char)last_key == 0x13) {   /* Ctrl-S */
             sound_event(0);
             sound_on ^= 1;
@@ -173,7 +181,7 @@ int wait_menu_event(int once)
     return r;
 }
 
-void far sound_event(int n)
+void FAR sound_event(int n)
 {
     if (!n || sound_on)
         sound_play(n);

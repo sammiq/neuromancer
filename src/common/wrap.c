@@ -1,4 +1,5 @@
 /* cflags: /AM /Zi */
+#include "port.h"
 /* Word wrapping of game text into lines: SEG_0FD0 (far code; medium model,
  * default optimisation).  Bytes 1 and 2 in the text stand for the player's name
  * and the date.  Names are provisional. */
@@ -8,16 +9,16 @@ extern int wrap_width, wrap_line;
 extern int text_mode, text_col, text_row;
 extern char alt_text[];
 extern char clock_day;
-extern char *far date_string(int);
+extern char *FAR date_string(int);
 
-int far code_len(char c);
-char *far code_text(char c);
-int far wstrlen(char *s);
-void far wcopy(char *d, char *s, int n);
-void far wstrcpy(char *d, char *s);
+int FAR code_len(char c);
+char *FAR code_text(char c);
+int FAR wstrlen(char *s);
+void FAR wcopy(char *d, char *s, int n);
+void FAR wstrcpy(char *d, char *s);
 
 /* Start wrapping src into lines of width characters at dst. */
-void far wrap_start(char *src, char *dst, int width)
+void FAR wrap_start(char *src, char *dst, int width)
 {
     wrap_src = src;
     wrap_dst = dst;
@@ -28,7 +29,7 @@ void far wrap_start(char *src, char *dst, int width)
 
 /* Put the next line at wrap_dst; 0 at the end of the text.  An '@' in a
    line becomes '-' and its place is noted in text_col, text_row. */
-int far wrap_next(void)
+int FAR wrap_next(void)
 {
     char ch;
     char *line, *text, *look;
@@ -80,7 +81,7 @@ int far wrap_next(void)
     return 1;
 }
 
-int far code_len(char c)
+int FAR code_len(char c)
 {
     if (c == 1)
         return wstrlen(alt_text);
@@ -89,7 +90,7 @@ int far code_len(char c)
     return 0;
 }
 
-char *far code_text(char c)
+char *FAR code_text(char c)
 {
     if (c == 1)
         return alt_text;
@@ -98,7 +99,7 @@ char *far code_text(char c)
     return 0;
 }
 
-int far wstrlen(register char *s)
+int FAR wstrlen(register char *s)
 {
     register int n;
 
@@ -107,13 +108,13 @@ int far wstrlen(register char *s)
     return n;
 }
 
-void far wcopy(register char *d, register char *s, int n)
+void FAR wcopy(register char *d, register char *s, int n)
 {
     while (n--)
         *d++ = *s++;
 }
 
-void far wstrcpy(register char *d, register char *s)
+void FAR wstrcpy(register char *d, register char *s)
 {
     while (*d++ = *s++)
         ;

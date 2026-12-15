@@ -1,7 +1,8 @@
 #!/bin/sh
 # Build NEURO.EXE from source, and compare it with the original if present.
 #
-# Inputs:  src/ (code, data, layout), src/dos/content/*.inc (the game's own
+# Inputs:  src/common (portable C), src/dos (DOS-only C, assembly, data,
+#          layout), src/dos/content/*.inc (the game's own
 #          text, music and tables, never committed), tools/MSC50 (cl, link,
 #          exepack, SLIBCE.LIB) and tools/MASM50.  The original EXE is not
 #          read, except to create src/dos/content once:
@@ -28,9 +29,14 @@ CFLAGS="/c /Gs /Zl /Fa"     # plus /AS unless the file names a model
 # Compile reconstructed C to assembly listings (spliced into the scaffold).
 mkdir -p "$b/c"
 cd "$b/c"
-rm -f ./*.asm ./*.obj ./*.ASM ./*.C
+rm -f ./*.asm ./*.obj ./*.ASM ./*.C ./*.H ./*.h
+# src/common: the game's portable C (port.h picks DOS from MSC's MSDOS);
+# src/dos: C only the DOS version has
+for h in "$root"/src/common/*.h; do
+    cp "$h" "$(basename "$h" | tr a-z A-Z)"
+done
 listings=""
-for src in "$root"/src/dos/*.c; do
+for src in "$root"/src/common/*.c "$root"/src/dos/*.c; do
     [ -e "$src" ] || continue
     base=$(basename "$src" .c | tr a-z A-Z)
     cp "$src" "$base.C"

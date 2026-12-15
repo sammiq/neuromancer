@@ -1,4 +1,5 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Buying from stock lists in a window: CS:74AA-7E62 (a whole original
  * source file, ending at a nop pad).  Some calls pass char arguments
  * unwidened and others widen them, so item_name and add_item are
@@ -8,14 +9,18 @@
  * layout (MSC 5.0 orders locals by a hash of their names).  Text is the
  * game's own, referred to by address. */
 
-extern void open_win(int, int, int, int, int, char far *);
+extern void open_win(int, int, int, int, int, char FAR *);
 extern void close_win(void);
 extern void win_wipe(void);
 extern void clear_regions(void);
 extern void win_print_new(char *, int, int);
 extern int wait_menu_event(int);
-extern void far sound_event(int);
-extern char *item_name();
+extern void FAR sound_event(int);
+#ifdef PLAT_DOS
+extern char *item_name();       /* no prototype: see above */
+#else
+extern char *item_name(char);
+#endif
 extern int sprintf();
 extern char *memcpy(char *, char *, unsigned);
 extern void add_key_region(int, int, int, int, int);
@@ -59,11 +64,13 @@ extern char level_price_fmt[];
 extern char frame_line[];
 extern void win_blank_line(int);
 extern char levels[];
+DOS_LAYOUT_BEGIN
 struct region {
-    int x0, y0, x1, y1;
-    int value;
-    int key;
+    i16 x0, y0, x1, y1;
+    i16 value;
+    i16 key;
 };
+DOS_LAYOUT_END
 
 int show_stock(unsigned char *, int, int);
 
@@ -74,7 +81,7 @@ int shop(int tries, unsigned char *stock)
 {
     extern int add_item(int, int, char, int);
     long pricek;
-    long *ppo;
+    i32 *ppo;
     int topl;
     int counte;
     int next;
@@ -86,7 +93,7 @@ int shop(int tries, unsigned char *stock)
     boughtb = 0;
     counte = *stock + 1;
     list = stock + 1;
-    open_win(6, 4, 16, 32, 6, (char far *)0);
+    open_win(6, 4, 16, 32, 6, (char FAR *)0);
     topl = 0;
     while (tries) {
         win_wipe();
@@ -111,7 +118,7 @@ int shop(int tries, unsigned char *stock)
         default:
             if (tries == -1 || tries) {
                 e = list + (topl + choice) * 6;
-                ppo = (long *)(e + 3);
+                ppo = (i32 *)(e + 3);
                 pricek = *ppo & 0xffffffL;
                 if (pricek <= drain_timer) {
                     if (add_item(e[0], 1, e[1], e[2])) {
@@ -177,7 +184,7 @@ int buy_upgrades(int kind)
     int choice;
 
     boughtb = 0;
-    open_win(6, 1, 17, 28, 6, (char far *)0);
+    open_win(6, 1, 17, 28, 6, (char FAR *)0);
     win_print_new(buy_title, 0, 0);
     win_print_new(buy_more, 14, 5);
     win_print_new(buy_exit, 9, 5);
@@ -224,7 +231,7 @@ int sell_upgrades(void)
     int bought;
 
     bought = 0;
-    open_win(6, 1, 17, 28, 6, (char far *)0);
+    open_win(6, 1, 17, 28, 6, (char FAR *)0);
     win_print_new(sell_title, 0, 0);
     win_print_new(sell_more, 14, 5);
     win_print_new(sell_exit, 9, 5);
@@ -344,7 +351,7 @@ int buy_levels(unsigned char *stock)
     boughtb = 0;
     countb = *stock++ + 1;
     list = stock;
-    open_win(6, 1, 17, 28, 6, (char far *)0);
+    open_win(6, 1, 17, 28, 6, (char FAR *)0);
     win_print_new(level_title, 0, 0);
     topi = 0;
     for (;;) {
@@ -368,8 +375,8 @@ int buy_levels(unsigned char *stock)
             eg = list + (topi + choice) * 4;
             choice = *eg - 0x43;
             if (levels[choice] >= 0 && (unsigned char)levels[choice] < eg[1]
-                && *(unsigned *)(eg + 2) < (unsigned long)drain_timer) {
-                drain_timer -= *(unsigned *)(eg + 2);
+                && *(u16 *)(eg + 2) < (unsigned long)drain_timer) {
+                drain_timer -= *(u16 *)(eg + 2);
                 levels[choice]++;
                 sound_event(11);
                 boughtb = 1;
@@ -397,7 +404,7 @@ int show_levels(unsigned char *list, int top, int count)
         win_blank_line(ie + 1);
         sprintf(frame_line, level_fmt, ie + 1, item_name(*list));
         win_print_new(frame_line, 0, ie + 1);
-        sprintf(frame_line, level_price_fmt, *(int *)(list + 2));
+        sprintf(frame_line, level_price_fmt, *(i16 *)(list + 2));
         win_print_new(frame_line, 20, ie + 1);
         add_key_region(0, ie + 1, 28, ie, ie + '1');
     }

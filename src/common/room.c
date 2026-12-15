@@ -1,15 +1,18 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Entering a room: CS:0480-05F5.  Names are provisional; the odd local
  * names give the original frame layout (MSC 5.0 orders locals by a hash
  * of their names). */
 
+DOS_LAYOUT_BEGIN
 struct obj {            /* 7 bytes, unpadded */
     char room;
     char kind;
     char state;
-    char val[2];        /* an int */
+    char val[2];        /* script position: a DS address */
     char pad[2];
 };
+DOS_LAYOUT_END
 
 extern void free_layer(int);
 extern void flush_cursor(void);
@@ -17,7 +20,11 @@ extern void enter_room(void);
 extern void blank_panel(void);
 extern void panel_full_screen(void);
 extern void room_init(int);
-extern int room_event();
+#ifdef PLAT_DOS
+extern int room_event();        /* really returns a char *: see roomcode.c */
+#else
+extern char *room_event();
+#endif
 extern void *memset(void *, int, unsigned);
 
 extern char cur_room;
@@ -64,7 +71,7 @@ void go_room(int n)
         if (cf == next_room) {
             if (pi->state == -1) {
                 pi->state = 0;
-                *(int *)pi->val = room_event(4, pi->kind & 3, 0);
+                *(u16 *)pi->val = DS_OFF(room_event(4, pi->kind & 3, 0));
             }
             slot_items[pi->kind & 3] = i;
         }

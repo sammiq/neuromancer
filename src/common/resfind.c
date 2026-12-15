@@ -1,12 +1,15 @@
 /* cflags: /Os */
+#include "port.h"
 /* Resource directory lookup (NEURO.EXE _TEXT:3043). */
 #include <string.h>
 
+DOS_LAYOUT_BEGIN
 struct resource {
     char name[14];
-    long offset;
-    long size;
+    i32 offset;
+    i32 size;
 };
+DOS_LAYOUT_END
 
 extern struct resource res_neuro1[];    /* NEURO1.DAT directory */
 extern struct resource res_neuro2[];    /* NEURO2.DAT directory */

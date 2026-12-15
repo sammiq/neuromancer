@@ -1,4 +1,5 @@
 /* cflags: /Os /Zi */
+#include "port.h"
 /* Start-up checks, loading resources, the room picture and its
  * animations, saving and loading games, asking for disks: CS:24F8-3042.
  * (Built with /Os, so functions without arguments or locals have no stack
@@ -7,26 +8,35 @@
 
 extern int res_handle;
 extern unsigned char nib_idx0[];
-extern char far win_default_buf[];
-extern int far room_state[];
-extern int far anim_data[];
+extern char FAR win_default_buf[];
+extern int FAR room_state[];
+extern i16 FAR anim_data[];
 extern char room_buf;
 extern int missing_files, cur_drive;
 extern char res_file1[], res_file2[];
+#ifdef PLAT_DOS
 extern unsigned _dos_open(char *, unsigned, int *);
 extern void _dos_getdrive(unsigned *);
+#define SYS_OPEN(path, mode, h) _dos_open(path, mode, h)
+#define SYS_CLOSE(h)            _dos_close(h)
+#else
+#define SYS_OPEN(path, mode, h) plat_open(path, mode, h)
+#define SYS_CLOSE(h)            plat_close(h)
+#endif
 extern void hook_int24(void);
 
 extern int sprintf();
 extern char *strstr(char *, char *);
 extern int res_open(char *);
-extern int file_read(int, char far *, int);
-extern void far unpack_init(void);
-extern int far unpack_file(void far *, long);
+extern int file_read(int, char FAR *, int);
+extern void FAR unpack_init(void);
+extern int FAR unpack_file(void FAR *, long);
+#ifdef PLAT_DOS
 extern unsigned _dos_close(int);
+#endif
 extern int find_resource(char *);
 extern void load_bank(int);
-extern void draw_sprite(int, int, int, char far *, int);
+extern void draw_sprite(int, int, int, char FAR *, int);
 extern void flush_cursor(void);
 extern void anim_start(int);
 
@@ -34,20 +44,22 @@ extern char res_name_a[], res_name_b[];
 extern char fmt_room_res[], fmt_pic_res[], fmt_anim_res[];
 
 void room_pic(int);
-int unpack_pic(char far *, char far *, int);
+int unpack_pic(char FAR *, char FAR *, int);
 
+DOS_LAYOUT_BEGIN
 struct resource {
     char name[14];
-    long offset;
-    long size;
+    i32 offset;
+    i32 size;
 };
+DOS_LAYOUT_END
 extern struct resource *cur_res;
 extern int res_error;
-extern void carry_nibble(char far **);
-extern void far_memcpy(char far *, char far *, int);
-extern void file_write(int, void far *, unsigned);
+extern void carry_nibble(char FAR **);
+extern void far_memcpy(char FAR *, char FAR *, int);
+extern void file_write(int, void FAR *, unsigned);
 extern int paused;
-extern void open_win(int, int, int, int, int, char far *);
+extern void open_win(int, int, int, int, int, char FAR *);
 extern void close_win(void);
 extern void win_print_new(char *, int, int);
 extern void win_wipe(void);
@@ -64,11 +76,11 @@ extern int health_drain;
 struct obj;
 extern char room_objs[], item_names[], link_state[], save_end[];
 extern char visited[], save_area[], save_area_end[];
-extern char far text_head;
+extern char FAR text_head;
 extern char panel_flag;
 extern int mouse_present, no_tail;
 extern char mouse_centre;
-extern char far cursor_sprite[];
+extern char FAR cursor_sprite[];
 extern char restart_jb[], cyber_jb[];
 extern void file_skip(int, long);
 extern void save_windows(int), load_windows(int);
@@ -76,20 +88,22 @@ extern void save_panels(int), load_panels(int);
 extern void show_layer(int);
 extern void place_sprite();
 extern void longjmp(char *, int);
-extern void far sound_stop(void);
+extern void FAR sound_stop(void);
 extern void set_video_mode(int);
 extern void restore_int1b(void);
 extern void unhook_int24(void);
 extern void exit(int);
 extern char save_name[], load_name[], msg_save_err[];
+#ifdef PLAT_DOS
 struct diskinfo {
     unsigned drive, head, track, sector, nsectors;
-    void far *buffer;
+    void FAR *buffer;
 };
 extern struct diskinfo disk_req;
 extern unsigned _bios_disk(unsigned, struct diskinfo *);
+#endif
 extern int printf();
-extern char far panel_buf[];
+extern char FAR panel_buf[];
 extern char fmt_no_res[], fmt_path1[], fmt_path2[];
 extern char msg_disk0[], msg_disk1[], msg_disk2[], msg_disk3[];
 int disk_ok(void);
@@ -102,28 +116,32 @@ extern char msg_opt5[], msg_opt6[], msg_opt7[], msg_opt8[], msg_opt9[];
 /* Count which of the two data files are missing and note the drive. */
 void init_tables(void)
 {
-    if (_dos_open(res_file1, 0, &res_handle) != 0)
+    if (SYS_OPEN(res_file1, 0, &res_handle) != 0)
         missing_files++;
-    _dos_close(res_handle);
-    if (_dos_open(res_file2, 0, &res_handle) != 0)
+    SYS_CLOSE(res_handle);
+    if (SYS_OPEN(res_file2, 0, &res_handle) != 0)
         missing_files++;
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
+#ifdef PLAT_DOS
     _dos_getdrive((unsigned *)&cur_drive);
+#else
+    cur_drive = plat_drive();
+#endif
     cur_drive--;
     hook_int24();
 }
 
 /* Load the named resource into dst, unpacking it; returns its size. */
-int load_resource(char *name, void far *dst)
+int load_resource(char *name, void FAR *dst)
 {
     int n;
 
     res_open(name);
     if (strstr(name, res_name_a) || strstr(name, res_name_b))
-        file_read(res_handle, (char far *)nib_idx0, 0x20);
+        file_read(res_handle, (char FAR *)nib_idx0, 0x20);
     unpack_init();
     n = unpack_file(dst, 0xffffL);
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
     return n;
 }
 
@@ -133,7 +151,7 @@ void room_init(int n)
     char name[16];
 
     sprintf(name, fmt_room_res, n + 1);
-    load_resource(name, (char far *)&room_buf);
+    load_resource(name, (char FAR *)&room_buf);
     room_pic(n);
 }
 
@@ -141,7 +159,7 @@ void room_init(int n)
    any. */
 void room_pic(int n)
 {
-    int far *q;
+    int FAR *q;
     char name[10];
     long pad;           /* unused */
     int cnt;
@@ -152,7 +170,7 @@ void room_pic(int n)
     sprintf(name, fmt_pic_res, n);
     load_resource(name, win_default_buf);
     load_bank(9);
-    unpack_pic((char far *)room_state, win_default_buf, 0x4280);
+    unpack_pic((char FAR *)room_state, win_default_buf, 0x4280);
     q = &room_state[76];
     cnt = 0x20f4;
     do {
@@ -168,13 +186,13 @@ void room_pic(int n)
 /* Load an animation: a chain of frames, each an 8-byte header and packed
    pictures.  Every frame after the first is stored as the XOR of each row
    with the row above it. */
-void load_anim(char *name, char far *dst)
+void load_anim(char *name, char FAR *dst)
 {
     int na;
     char bufb[80];      /* unused */
     int len;
-    char far *next;
-    char far *src;
+    char FAR *next;
+    char FAR *src;
     int w;
 
     na = load_resource(name, win_default_buf);
@@ -183,8 +201,8 @@ void load_anim(char *name, char far *dst)
     carry_nibble(&src);
     src[na + 4] = 0;
     src[na + 5] = 0;
-    while (carry_nibble(&src), w = ((int far *)src)[2],
-           (len = ((int far *)src)[3] * w) != 0) {
+    while (carry_nibble(&src), w = ((i16 FAR *)src)[2],
+           (len = ((i16 FAR *)src)[3] * w) != 0) {
         next = src + unpack_pic(dst + 8, src + 8, len) + 8;
         far_memcpy(dst, src, 8);
         src = dst + 8;
@@ -197,11 +215,11 @@ void load_anim(char *name, char far *dst)
         }
         src = next;
     }
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
 }
 
 /* Read the whole of the resource name into dst. */
-void load_file(char *name, char far *dst)
+void load_file(char *name, char FAR *dst)
 {
     long doneg;
     register int n;
@@ -215,26 +233,26 @@ void load_file(char *name, char far *dst)
         dst += n;
         doneg += n;
     }
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
 }
 
 /* Write n bytes from src over the resource name. */
-int save_file(char *name, char far *src, int n)
+int save_file(char *name, char FAR *src, int n)
 {
     res_open(name);
     file_write(res_handle, src, n);
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
     return res_error;
 }
 
 /* Unpack n bytes of run-length data from src to dst; returns the number
    of packed bytes used. */
-int unpack_pic(char far *dst, char far *src, int n)
+int unpack_pic(char FAR *dst, char FAR *src, int n)
 {
     char op;
     register int kd;
     char cl;
-    char far *start;
+    char FAR *start;
 
     start = src;
     while (n != 0) {
@@ -254,7 +272,7 @@ int unpack_pic(char far *dst, char far *src, int n)
     return src - start;
 }
 
-int far read_chunk(char far *dst, int n)
+int FAR read_chunk(char FAR *dst, int n)
 {
     carry_nibble(&dst);
     return file_read(res_handle, dst, n);
@@ -265,7 +283,7 @@ void game_options(void)
 {
     int k;
 
-    open_win(6, 7, 16, 16, 6, (char far *)0);
+    open_win(6, 7, 16, 16, 6, (char FAR *)0);
     for (;;) {
         win_print_new(msg_opt0, 2, 0);
         win_print_new(msg_opt1, 0, 1);
@@ -361,15 +379,24 @@ void slot_save(int n)
 {
     int unused;
 
+#ifdef PLAT_DOS
+    /* the slots are 3000 bytes each of SAVEGAME.SAV, inside the DAT file */
     res_open(save_name);
     file_skip(res_handle, n * 3000L);
-    file_write(res_handle, (char far *)room_objs, item_names - room_objs);
-    file_write(res_handle, (char far *)link_state, save_end - link_state);
-    file_write(res_handle, (char far *)visited, 8);
-    file_write(res_handle, (char far *)save_area, save_area_end - save_area);
+#else
+    res_error = plat_save_open(n, 1, &res_handle);
+    if (res_error == 0) {
+#endif
+    file_write(res_handle, (char FAR *)room_objs, item_names - room_objs);
+    file_write(res_handle, (char FAR *)link_state, save_end - link_state);
+    file_write(res_handle, (char FAR *)visited, 8);
+    file_write(res_handle, (char FAR *)save_area, save_area_end - save_area);
     save_windows(res_handle);
     save_panels(res_handle);
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
+#ifndef PLAT_DOS
+    }
+#endif
     if (res_error) {
         win_wipe();
         win_print_new(msg_save_err, 0, 0);
@@ -383,15 +410,20 @@ void slot_load(int n)
     char unused[86];
 
     close_win();
+#ifdef PLAT_DOS
     res_open(load_name);
     file_skip(res_handle, n * 3000L);
-    file_read(res_handle, (char far *)room_objs, item_names - room_objs);
-    file_read(res_handle, (char far *)link_state, save_end - link_state);
-    file_read(res_handle, (char far *)visited, 8);
-    file_read(res_handle, (char far *)save_area, save_area_end - save_area);
+#else
+    if (plat_save_open(n, 0, &res_handle) != 0)
+        return;
+#endif
+    file_read(res_handle, (char FAR *)room_objs, item_names - room_objs);
+    file_read(res_handle, (char FAR *)link_state, save_end - link_state);
+    file_read(res_handle, (char FAR *)visited, 8);
+    file_read(res_handle, (char FAR *)save_area, save_area_end - save_area);
     load_windows(res_handle);
     load_panels(res_handle);
-    _dos_close(res_handle);
+    SYS_CLOSE(res_handle);
     if (mouse_present) {
         show_layer(0);
         place_sprite(0, 0xa0, 0x64, cursor_sprite, 0);
@@ -432,10 +464,10 @@ int res_open(char *name)
     }
 again:
     sprintf(path, fmt_path1, cur_drive + 'A', n);
-    if (!disk_ok() || _dos_open(path, 2, &res_handle) != 0) {
+    if (!disk_ok() || SYS_OPEN(path, 2, &res_handle) != 0) {
         cur_drive ^= 1;
         sprintf(path, fmt_path2, cur_drive + 'A', n);
-        if (!disk_ok() || _dos_open(path, 2, &res_handle) != 0) {
+        if (!disk_ok() || SYS_OPEN(path, 2, &res_handle) != 0) {
             ask_disk(n);
             goto again;
         }
@@ -448,6 +480,7 @@ again:
    were found at start-up. */
 int disk_ok(void)
 {
+#ifdef PLAT_DOS
     int tries;
 
     if (missing_files == 0)
@@ -460,6 +493,9 @@ int disk_ok(void)
         if ((_bios_disk(4, &disk_req) & 0xff00) == 0)
             return 1;
     return 0;
+#else
+    return 1;   /* no floppy drives to check */
+#endif
 }
 
 /* Ask for data disk which to be put in. */

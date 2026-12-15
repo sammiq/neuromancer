@@ -1,15 +1,18 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Start-up and the main loop: CS:0010-03E7.
  * Names are provisional; the odd local names give the original frame
  * layout (MSC 5.0 orders locals by a hash of their names).  Text is the
  * game's own, referred to by address. */
 
+DOS_LAYOUT_BEGIN
 struct sprite {
-    int x, y;
-    int w, h;
+    i16 x, y;
+    i16 w, h;
 };
+DOS_LAYOUT_END
 
-extern void open_win(int, int, int, int, int, char far *);
+extern void open_win(int, int, int, int, int, char FAR *);
 extern void close_win(void);
 extern void win_wipe(void);
 extern void win_print_new(char *, int, int);
@@ -17,12 +20,12 @@ extern void add_key_region(int, int, int, int, int);
 extern int wait_menu_event(int);
 extern int input_line(char *, int, int, int);
 extern void open_window();
-extern void far sound_event(int);
-extern void far sound_init(void);
-extern void load_anim(char *, void far *);
-extern void load_resource(char *, void far *);
+extern void FAR sound_event(int);
+extern void FAR sound_init(void);
+extern void load_anim(char *, void FAR *);
+extern void load_resource(char *, void FAR *);
 extern void load_bank(int);
-extern void place_sprite(int, int, int, struct sprite far *, int);
+extern void place_sprite(int, int, int, struct sprite FAR *, int);
 extern void flush_cursor(void);
 extern void delay(int);
 extern void cyber_setup(int);
@@ -46,7 +49,7 @@ extern char *strcpy(char *, char *);
 extern int setjmp(int *);
 
 extern void init_tables(void);
-extern void load_file(char *, void far *);
+extern void load_file(char *, void FAR *);
 extern void setup_screen(void);
 extern void hook_int1b(void);
 extern void layers_init(void);
@@ -62,13 +65,13 @@ extern int video_mode;
 extern int cyber_no_draw;
 extern int scroll_speed;
 extern char *drv_names[];
-extern void (far *gfx_init)();
-extern char far *text_font;
-extern char far *wide_font;
-extern char far drv_blob;
-extern struct sprite far cursor_sprite;
-extern struct sprite far full_screen;
-extern char far think_tail_left[];
+extern void (FAR *gfx_init)();
+extern char FAR *text_font;
+extern char FAR *wide_font;
+extern char FAR drv_blob;
+extern struct sprite FAR cursor_sprite;
+extern struct sprite FAR full_screen;
+extern char FAR think_tail_left[];
 extern char frame_corner[];
 extern char alt_text[];
 extern int restart_jb[];
@@ -100,40 +103,46 @@ int main(int argc, char **argv)
     if (argc != 1)
         setup_screen();
     else {
-        load_file(cfg_name, (void far *)&mouse_present);
+        load_file(cfg_name, (void FAR *)&mouse_present);
         if (video_mode == -1)
             setup_screen();
     }
     scroll_speed = cyber_no_draw == 0 ? 2 : 8;
     hook_int1b();
-    drv = (long)(char far *)&drv_blob;
+#ifdef PLAT_DOS
+    /* the video driver goes at the next segment boundary in drv_blob:
+     * entry at offset 0, font pointers at 3 and 6 */
+    drv = (long)(char FAR *)&drv_blob;
     drv = (drv + 0x10000L) & 0xffff0000L;
-    load_file(drv_names[video_mode], (void far *)drv);
-    gfx_init = (void (far *)())drv;
-    text_font = (char far *)(drv + 3);
-    wide_font = (char far *)(drv + 6);
+    load_file(drv_names[video_mode], (void FAR *)drv);
+    gfx_init = (void (FAR *)())drv;
+    text_font = (char FAR *)(drv + 3);
+    wide_font = (char FAR *)(drv + 6);
     (*gfx_init)();
+#else
+    plat_gfx_init(video_mode);
+#endif
     layers_init();
     sound_init();
     if (mouse_present)
         mouse_init(mouse_present - 1);
-    load_anim(res_cursor, (void far *)&cursor_sprite);
+    load_anim(res_cursor, (void FAR *)&cursor_sprite);
     load_bank(0);
     if (mouse_present)
         place_sprite(0, 0xa0, 0x64, &cursor_sprite, 0);
-    load_anim(res_screen, (void far *)&full_screen);
+    load_anim(res_screen, (void FAR *)&full_screen);
     load_bank(10);
     place_sprite(10, 0, 0, &full_screen, 1);
     flush_cursor();
     cyber_setup(-1);
     stub_cd80();
-    load_anim(res_tails, (void far *)think_tail_left);
+    load_anim(res_tails, (void FAR *)think_tail_left);
     load_bank(3);
-    load_resource(res_frame, (void far *)frame_corner);
+    load_resource(res_frame, (void FAR *)frame_corner);
     load_walk();
     delay(10);
 again:
-    open_win(6, 5, 0x14, 0xa, 1, (char far *)0);
+    open_win(6, 5, 0x14, 0xa, 1, (char FAR *)0);
     win_print_new(msg_new, 1, 0);
     add_key_region(1, 0, 3, 0, 0x6e);
     add_key_region(5, 0, 4, 1, 0x6c);
@@ -141,7 +150,7 @@ again:
     k = wait_menu_event(0);
     close_win();
     if (k == 0) {
-        open_win(6, 5, 0x14, 0xe, 3, (char far *)0);
+        open_win(6, 5, 0x14, 0xe, 3, (char FAR *)0);
         win_print_new(msg_name, 0, 0);
         if (input_line(buf, 0, 2, 10) == 0 && buf[0])
             strcpy(alt_text, buf);
@@ -157,7 +166,7 @@ again:
         jack_in();
     if (k) {
         k = 0;
-        open_win(6, 7, 0x10, 0x10, 6, (char far *)0);
+        open_win(6, 7, 0x10, 0x10, 6, (char FAR *)0);
         win_wipe();
         load_menu();
         close_win();

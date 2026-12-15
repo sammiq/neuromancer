@@ -1,4 +1,5 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Tick-based delays: CS:3A30-3A9E.
  * The ends of this original source file are not known yet. */
 

@@ -1,4 +1,5 @@
 /* cflags: /Zi */
+#include "port.h"
 /* The options panel and what it leads to: CS:58C2-6BE0 (a whole
  * original source file, ending at a nop pad).
  * Names are provisional, chosen from how the values are used.
@@ -13,11 +14,11 @@ extern void panel_reset_regions(void);
 extern void panel_add_region();
 extern int poll_input(void);
 extern int get_key_event(void);
-extern void load_resource(char *, void far *);
+extern void load_resource(char *, void FAR *);
 extern char *nth_string(char *, int);
 long input_number();
 extern void delay(int);
-extern void far sound_event(int);
+extern void FAR sound_event(int);
 extern int rand(void);
 int pick_list(char *, int, int *);
 extern char *strcat(char *, char *);
@@ -26,14 +27,14 @@ void input_text(char *, int, int, int, int, int, int);
 extern void panel_putc(int, int, char);
 extern void win_putc(int, int, int);
 extern int str_match(char *, char *);
-void far_strcpy(char far *, char far *);
-void far_memcpy(char far *, char far *, int);
+void far_strcpy(char FAR *, char FAR *);
+void far_memcpy(char FAR *, char FAR *, int);
 extern int sprintf();
 extern char *strcpy(char *, char *);
 extern char *memset(char *, int, unsigned);
 extern void update_mouse(void);
 extern void wait_release(void);
-char *far date_string(int);
+char *FAR date_string(int);
 void bank_move(int);
 void bank_history(void);
 
@@ -83,30 +84,37 @@ extern char names_key2[];
 extern char first_name[];
 extern int names_bonus;
 extern unsigned char clock_event;
+DOS_LAYOUT_BEGIN
 struct entry {
-    char *var;                  /* shown while *var compares with val */
+    u16 var;                    /* DS address of a flag: the entry is shown
+                                   while it compares with val */
     char val;
     unsigned char flags;        /* 0x80: date it; low 4 bits: kind */
     char name[9];
     char text[13];              /* 1 in text[0]: show alt_text instead */
     char text2[14];
 };
-extern struct entry far entries[];
+DOS_LAYOUT_END
+extern struct entry FAR entries[];
+DOS_LAYOUT_BEGIN
 struct region {
-    int x0, y0, x1, y1;
-    int value;
-    int key;
+    i16 x0, y0, x1, y1;
+    i16 value;
+    i16 key;
 };
+DOS_LAYOUT_END
 extern char bank_regions[4][12];
 extern long drain_timer;
 extern long bank_balance;
 extern unsigned bank_due;
 extern unsigned char clock_day;
 extern unsigned char bank_log_pos;
+DOS_LAYOUT_BEGIN
 struct bank_entry {
     unsigned char type;         /* day, with 0x40 for a deposit */
-    long amount;
+    i32 amount;
 };
+DOS_LAYOUT_END
 extern struct bank_entry bank_log[4];
 extern unsigned char check_shift[16];
 extern unsigned char check_row[16];
@@ -174,7 +182,7 @@ void check_code(void)
     int i;
     int ans;
 
-    load_resource(check_res, (void far *)text_lines);
+    load_resource(check_res, (void FAR *)text_lines);
 retry:
     panel_blank(1);
     panel_set_cursor(8, 8);
@@ -225,7 +233,7 @@ void show_info(void)
 {
     char *p;
 
-    load_resource(info_res, (void far *)text_lines);
+    load_resource(info_res, (void FAR *)text_lines);
     p = text_lines;
     panel_blank(1);
     panel_set_cursor(8, 8);
@@ -434,7 +442,7 @@ void browse_entries(void)
     char a[32];
 
     cur = 0;
-    load_resource(browse_res, (void far *)text_lines);
+    load_resource(browse_res, (void FAR *)text_lines);
     while ((rc = pick_list(browse_title, 0, &cur)) != -1) {
         ent = rc;
         s = text_lines;
@@ -443,8 +451,8 @@ void browse_entries(void)
                 ;
         panel_blank(1);
         panel_set_cursor(8, 8);
-        far_strcpy((char far *)a, entries[ent].name);
-        far_strcpy((char far *)b, entries[ent].text);
+        far_strcpy((char FAR *)a, entries[ent].name);
+        far_strcpy((char FAR *)b, entries[ent].text);
         sprintf(msg, browse_fmt, a, b);
         draw_lines(msg, 1);
         draw_lines(s, 0);
@@ -493,7 +501,7 @@ void browse_others(void)
     char a[32];
 
     cur = 0;
-    load_resource(others_res, (void far *)text_lines);
+    load_resource(others_res, (void FAR *)text_lines);
     while ((rc = pick_list(others_title, 1, &cur)) != -1) {
         s = text_lines;
         for (i = 0; i != rc; i++)
@@ -501,7 +509,7 @@ void browse_others(void)
                 ;
         panel_blank(1);
         panel_set_cursor(8, 8);
-        far_strcpy((char far *)a, entries[rc + 21].name);
+        far_strcpy((char FAR *)a, entries[rc + 21].name);
         draw_lines(a, 1);
         draw_lines(s, 0);
     }
@@ -556,10 +564,10 @@ int pick_list(char *title, int kind, int *top)
     int keyd;
     int id;
     char lined[40];
-    struct entry far *eh;
+    struct entry FAR *eh;
     int fin;
     int counta;
-    struct entry far *base;
+    struct entry FAR *base;
     struct region *ra;
     char c[32];
     char b[32];
@@ -583,16 +591,16 @@ int pick_list(char *title, int kind, int *top)
             if (id < nshown) {
                 eh = base + lista[firstd + id];
                 if (kind == 0) {
-                    far_strcpy((char far *)a, eh->name);
-                    far_strcpy((char far *)b, eh->text);
+                    far_strcpy((char FAR *)a, eh->name);
+                    far_strcpy((char FAR *)b, eh->text);
                     sprintf(lined, list_fmt0, id + 1, a, b);
                 } else {
-                    far_strcpy((char far *)a, eh->name);
+                    far_strcpy((char FAR *)a, eh->name);
                     if (eh->text[0] == 1)
                         strcpy(b, alt_text);
                     else
-                        far_strcpy((char far *)b, eh->text);
-                    far_strcpy((char far *)c, eh->text2);
+                        far_strcpy((char FAR *)b, eh->text);
+                    far_strcpy((char FAR *)c, eh->text2);
                     sprintf(lined, list_fmt1, id + 1, a, b, c);
                 }
                 ra->x0 = 8;
@@ -635,7 +643,7 @@ int pick_list(char *title, int kind, int *top)
 int list_entries(int *out, int kind)
 {
     int i;
-    struct entry far *e;
+    struct entry FAR *e;
     int cnt;
 
     if (kind == 0)
@@ -644,7 +652,7 @@ int list_entries(int *out, int kind)
         e = entries + 21;
     for (cnt = i = 0; i != 32; i++, e++) {
         if (e->flags & 0x80) {
-            far_strcpy(e->name, (char far *)date_string(clock_day));
+            far_strcpy(e->name, (char FAR *)date_string(clock_day));
             e->flags &= 0x7f;
         }
         switch (e->flags & 15) {
@@ -652,11 +660,11 @@ int list_entries(int *out, int kind)
             out[cnt++] = i;
             break;
         case 2:
-            if (*e->var != e->val)
+            if (*DS_PTR(e->var) != e->val)
                 out[cnt++] = i;
             break;
         case 1:
-            if (*e->var > e->val)
+            if (*DS_PTR(e->var) > e->val)
                 out[cnt++] = i;
             break;
         case 3:
@@ -668,7 +676,7 @@ int list_entries(int *out, int kind)
 }
 
 /* The date of the given day of the game, as text. */
-char *far date_string(int day)
+char *FAR date_string(int day)
 {
     int m;
     int yr;
@@ -691,13 +699,13 @@ char *far date_string(int day)
     return date_buf;
 }
 
-void far_strcpy(char far *d, char far *s)
+void far_strcpy(char FAR *d, char FAR *s)
 {
     while (*d++ = *s++)
         ;
 }
 
-void far_memcpy(char far *d, char far *s, register int n)
+void far_memcpy(char FAR *d, char FAR *s, register int n)
 {
     while (n--)
         *d++ = *s++;

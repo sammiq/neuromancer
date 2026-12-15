@@ -1,24 +1,29 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Walking the player around a room with the direction keys: CS:34AE-...
  * The ends of this original source file are not known yet.
  * Names are provisional, chosen from how the values are used. */
 
+DOS_LAYOUT_BEGIN
 struct sprite {
-    int x, y;
-    int w, h;
+    i16 x, y;
+    i16 w, h;
     /* w * h bytes of pixels follow */
 };
+DOS_LAYOUT_END
 
 struct walk_frame {
     int dx, dy;                 /* step */
-    struct sprite far *spr;     /* image to draw */
+    struct sprite FAR *spr;     /* image to draw */
     int delay;                  /* timer ticks before the next step */
 };
 
+DOS_LAYOUT_BEGIN
 struct room_geom {
     unsigned char bounds[4];    /* ymin, xmax, ymax, xmin */
     unsigned char exits[4][4];  /* x, y, w, h of the exit in each direction */
 };
+DOS_LAYOUT_END
 
 extern int last_key;
 extern int shift_state;
@@ -34,8 +39,8 @@ extern int next_room;
 extern int player_x, player_y;
 extern unsigned char room_ymin, room_xmax, room_ymax, room_xmin;
 extern unsigned char exit_rects[4][4];
-extern struct room_geom far room_geoms[];
-extern char far walk_images[];
+extern struct room_geom FAR room_geoms[];
+extern char FAR walk_images[];
 /* Resource names.  The strings live in CONST; until whole files are linked
  * they are referenced at their original addresses. */
 extern char walk_geom_res[], walk_anim_res[];
@@ -44,10 +49,10 @@ extern int walk_frames[4];
 
 extern long bios_ticks(void);
 extern void flush_cursor(void);
-extern void draw_sprite(int, int, int, struct sprite far *);
-extern void place_sprite(int, int, int, struct sprite far *, int);
-extern void load_resource(char *, void far *);
-extern void load_anim(char *, void far *);
+extern void draw_sprite(int, int, int, struct sprite FAR *);
+extern void place_sprite(int, int, int, struct sprite FAR *, int);
+extern void load_resource(char *, void FAR *);
+extern void load_anim(char *, void FAR *);
 extern void load_bank(int);
 extern void go_room(int);
 extern void enter_room(void);
@@ -186,11 +191,11 @@ void clamp_step(int *px, int *py)
 void enter_room(void)
 {
     {
-        unsigned char far *sp;
+        unsigned char FAR *sp;
         unsigned char *dp;
         int i;
 
-        sp = (unsigned char far *)&room_geoms[next_room];
+        sp = (unsigned char FAR *)&room_geoms[next_room];
         dp = &room_ymin;
         for (i = 0; i != 4; i++)
             *dp++ = *sp++;
@@ -233,7 +238,7 @@ centre:
 void load_walk(void)
 {
     int cnt;
-    char far *src;
+    char FAR *src;
     int i;
     struct walk_frame *frame;
 
@@ -244,8 +249,8 @@ void load_walk(void)
     for (i = 0; i != 4; i++) {
         frame = walk_anim[i];
         for (cnt = 0; cnt != 8; cnt++) {
-            frame->spr = (struct sprite far *)src;
-            src += (((struct sprite far *)src)->w * ((struct sprite far *)src)->h + 8) / 2 * 2;
+            frame->spr = (struct sprite FAR *)src;
+            src += (((struct sprite FAR *)src)->w * ((struct sprite FAR *)src)->h + 8) / 2 * 2;
             frame++;
         }
     }

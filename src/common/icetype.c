@@ -1,21 +1,26 @@
 /* cflags: /Zi */
+#include "port.h"
 /* What each kind of ICE does when a program reaches it, and the status
  * readout: CS:C2BA-CF47 (hand-written assembly follows).
  * Names are provisional; the odd local names give the original frame
  * layout (MSC 5.0 orders locals by a hash of their names). */
 
-struct pt {int x, y;};
+DOS_LAYOUT_BEGIN
+struct pt {i16 x, y;};
+DOS_LAYOUT_END
+DOS_LAYOUT_BEGIN
 struct sprite {
-    int x, y;
-    int w, h;
+    i16 x, y;
+    i16 w, h;
 };
-#define SPR(p) ((struct sprite far *)(p))
+DOS_LAYOUT_END
+#define SPR(p) ((struct sprite FAR *)(p))
 
-extern void far sound_event(int);
+extern void FAR sound_event(int);
 extern void close_win(void);
-extern void load_anim(char *, void far *);
+extern void load_anim(char *, void FAR *);
 extern void load_bank(int);
-extern void draw_sprite(int, int, int, char far *, int);
+extern void draw_sprite(int, int, int, char FAR *, int);
 extern void flush_cursor(void);
 extern void delay(int);
 
@@ -28,10 +33,10 @@ int ice_c6dd(char *);
 void ice_c7cf(int);
 extern void win_print_new(char *, int, int);
 extern unsigned char wait_release(void);
-extern void open_win(int, int, int, int, int, char far *);
+extern void open_win(int, int, int, int, int, char FAR *);
 extern void show_thing(int, int, int, int, int);
 extern int rand(void);
-extern void far_strcpy(char far *, char far *);
+extern void far_strcpy(char FAR *, char FAR *);
 extern void win_wipe(void);
 extern void clear_regions(void);
 extern void add_key_region(int, int, int, int, int);
@@ -43,14 +48,14 @@ extern int kbhit(void);
 extern int getch(void);
 extern void panel_blank(int);
 extern long bios_ticks(void);
-extern void draw_text(int, int, char *, char far *, int);
+extern void draw_text(int, int, char *, char FAR *, int);
 extern void show_rect_pic(int, int, int, int);
-extern char *far date_string(int);
+extern char *FAR date_string(int);
 
 extern struct pt ice_path[];
-extern char far *cyber_gfx;
-extern char far walk_images[];
-extern struct sprite far *ice_frames[];
+extern char FAR *cyber_gfx;
+extern char FAR walk_images[];
+extern struct sprite FAR *ice_frames[];
 extern char ice_48c8;
 extern char ice_id;
 extern char ice_pause;
@@ -68,7 +73,7 @@ extern int cyber_var1;
 extern int cyber_var3;
 extern char ice_res8[];
 extern char ice_res9[];
-extern struct sprite far panel_buf;
+extern struct sprite FAR panel_buf;
 extern unsigned char ice_uses[];
 extern char ice_48e7;
 extern char ice_48e6;
@@ -100,12 +105,14 @@ extern char ice_252b;
 extern char ice_252d;
 extern char ice_4afb[];
 extern int ice_25b4;
-extern char far ice_win[];
+extern char FAR ice_win[];
 extern char ice_caf2_m1[];
 extern char ice_caf2_m2[];
 extern char ice_cbe3_m[];
 extern char ice_cbe3_f[];
+DOS_LAYOUT_BEGIN
 struct site {char pad0; unsigned char branches;};
+DOS_LAYOUT_END
 extern struct site *cur_site;
 extern long status_tick;
 extern long drain_timer;
@@ -115,7 +122,7 @@ extern int health;
 extern int clock_minutes;
 extern unsigned char clock_hours;
 extern unsigned char clock_day;
-extern unsigned char far cyber_pix[];
+extern unsigned char FAR cyber_pix[];
 extern char tm_fmt0[];
 extern char tm_fmt1[];
 extern char tm_fmt2[];
@@ -230,25 +237,25 @@ void ice_c489(char *p)
 void ice_c4c9(void)
 {
     int i;
-    char far *s;
+    char FAR *s;
 
     if (!ice_48c8) {
-        load_anim(ice_res8, (void far *)walk_images);
+        load_anim(ice_res8, (void FAR *)walk_images);
         for (i = 0, s = walk_images; i != 16; i++) {
-            ice_frames[i] = (struct sprite far *)s;
+            ice_frames[i] = (struct sprite FAR *)s;
             s += (unsigned)SPR(s)->w * SPR(s)->h + 8;
         }
         load_bank(5);
         load_bank(7);
         for (i = 0; i != 16; i += 2) {
-            draw_sprite(7, 0, 0, (char far *)ice_frames[i], 0);
-            draw_sprite(5, 0, 0, (char far *)ice_frames[i + 1], 0);
+            draw_sprite(7, 0, 0, (char FAR *)ice_frames[i], 0);
+            draw_sprite(5, 0, 0, (char FAR *)ice_frames[i + 1], 0);
             flush_cursor();
             delay(2);
         }
-        load_anim(ice_res9, (void far *)walk_images);
+        load_anim(ice_res9, (void FAR *)walk_images);
         for (i = 0, s = walk_images; i != 8; i++) {
-            ice_frames[i] = (struct sprite far *)s;
+            ice_frames[i] = (struct sprite FAR *)s;
             s += (unsigned)SPR(s)->w * SPR(s)->h + 8;
         }
         load_bank(5);
@@ -302,7 +309,7 @@ int ice_c6dd(char *p)
     ice_48e8 = p[0];
     ice_48e7 = p[1];
     ice_48e6 = p[2];
-    open_win(6, 6, 0x11, 0x11, 5, (char far *)&panel_buf);
+    open_win(6, 6, 0x11, 0x11, 5, (char FAR *)&panel_buf);
     show_thing(ice_48e8, ice_48e7, ice_48e6, 1, 0);
     if (ice_48e8 == 0x14)
         goto out;
@@ -352,7 +359,7 @@ void ice_c858(void)
 {
     ice_pause = 0;
     win_print_new(ice_an_t, 0, 2);
-    far_strcpy((char far *)frame_line, cyber_gfx + 0x19);
+    far_strcpy((char FAR *)frame_line, cyber_gfx + 0x19);
     win_print_new(frame_line, 1, 3);
     sprintf(frame_line, ice_an_f1, cyber_gfx[3]);
     win_print_new(frame_line, 6, 4);
@@ -368,7 +375,7 @@ void ice_c858(void)
         goto done;
     ice_c9a9();
     win_print_new(ice_an_t3, 0, 2);
-    far_strcpy((char far *)frame_line, cyber_gfx + 0xd);
+    far_strcpy((char FAR *)frame_line, cyber_gfx + 0xd);
     win_print_new(frame_line, 0, 3);
     wait_release();
     if (ice_48e7 < 15)
@@ -376,7 +383,7 @@ void ice_c858(void)
     ice_c9a9();
     win_print_new(ice_an_t4, 0, 2);
     if (cyber_gfx[0xd] != 0x6e) {
-        sprintf(frame_line, ice_an_f4, *(int far *)(cyber_gfx + 8));
+        sprintf(frame_line, ice_an_f4, *(i16 FAR *)(cyber_gfx + 8));
         win_print_new(frame_line, 0, 3);
     }
     wait_release();
@@ -579,22 +586,22 @@ void update_timers(void)
     if (ice_25b4 == 0) {
         sprintf(buf, tm_fmt0, drain_timer);
         if (!no_tail) {
-            draw_text(0x60, 0x95, buf, (char far *)cyber_pix, 0xa0);
+            draw_text(0x60, 0x95, buf, (char FAR *)cyber_pix, 0xa0);
             show_rect_pic(0x60, 0x95, 0x9f, 0x9c);
         } else {
-            draw_text(0x98, 0x40, buf, (char far *)cyber_pix, 0xa0);
+            draw_text(0x98, 0x40, buf, (char FAR *)cyber_pix, 0xa0);
             show_rect_pic(0x98, 0xb8, 0xd7, 0xbf);
         }
         status_tick = bios_ticks();
         return;
     } else if (ice_25b4 == 1) {
         sprintf(buf, tm_fmt1, health);
-        draw_text(0x60, 0x95, buf, (char far *)cyber_pix, 0xa0);
+        draw_text(0x60, 0x95, buf, (char FAR *)cyber_pix, 0xa0);
     } else if (ice_25b4 == 2) {
         sprintf(buf, tm_fmt2, clock_hours, clock_minutes);
-        draw_text(0x60, 0x95, buf, (char far *)cyber_pix, 0xa0);
+        draw_text(0x60, 0x95, buf, (char FAR *)cyber_pix, 0xa0);
     } else if (ice_25b4 == 3)
-        draw_text(0x60, 0x95, date_string(clock_day), (char far *)cyber_pix, 0xa0);
+        draw_text(0x60, 0x95, date_string(clock_day), (char FAR *)cyber_pix, 0xa0);
     show_rect_pic(0x60, 0x95, 0x9f, 0x9c);
     status_tick = bios_ticks();
 }

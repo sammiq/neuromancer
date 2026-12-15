@@ -1,24 +1,29 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Window stack, text printing and line input: CS:3A9E-...
  * The ends of this original source file are not known yet.
  * Names are provisional, chosen from how the values are used. */
 
 #include <string.h>
 
+DOS_LAYOUT_BEGIN
 struct sprite {
-    int x, y;
-    int w, h;
+    i16 x, y;
+    i16 w, h;
 };
+DOS_LAYOUT_END
 
 struct rect {
     int x0, y0, x1, y1;
 };
 
+DOS_LAYOUT_BEGIN
 struct region {
-    int x0, y0, x1, y1;         /* clickable area, in pixels */
-    int value;                  /* returned when chosen */
-    int key;                    /* shortcut key */
+    i16 x0, y0, x1, y1;         /* clickable area, in pixels */
+    i16 value;                  /* returned when chosen */
+    i16 key;                    /* shortcut key */
 };
+DOS_LAYOUT_END
 
 struct window {
     struct rect outer;          /* frame, in pixels */
@@ -28,38 +33,38 @@ struct window {
     int nregions;
     struct region regions[16];
     int stride;                 /* bytes per line of buf */
-    struct sprite far *buf;     /* header, then the window's pixels */
+    struct sprite FAR *buf;     /* header, then the window's pixels */
 };
 
 extern struct window windows[4];        /* [0] is the top window */
 extern int win_layer;
 extern int win_lines;           /* lines printed since the window was cleared */
 extern int scroll_speed;
-extern struct sprite far win_default_buf;
+extern struct sprite FAR win_default_buf;
 
-extern void place_sprite(int, int, int, struct sprite far *, int);
+extern void place_sprite(int, int, int, struct sprite FAR *, int);
 extern void flush_cursor(void);
 extern void bad_window(void);
 extern void wait_release(void);
 extern void update_mouse(void);
 extern int poll_input(void);
 extern void pad_line(char *, int);
-extern void far wrap_start(char *, char *, int);
-extern int far wrap_next(void);
+extern void FAR wrap_start(char *, char *, int);
+extern int FAR wrap_next(void);
 extern void wide_begin(void);
 extern void wide_end(void);
-extern void scroll_up(struct sprite far *, int, int, int, int, int);
+extern void scroll_up(struct sprite FAR *, int, int, int, int, int);
 extern void show_rect(int, int, int, int, int);
 extern void show_rect_pic(int, int, int, int);
-extern void draw_text(int, int, char *, char far *, int);
+extern void draw_text(int, int, char *, char FAR *, int);
 extern int is_text_char(int);
 extern int toupper(int);
 extern void delay(int);
 extern unsigned char mouse_buttons;
 extern int mouse_in_region(struct region *);
 extern char mouse_centre;
-extern char far screen_save[];
-extern void draw_sprite(int, int, int, struct sprite far *);
+extern char FAR screen_save[];
+extern void draw_sprite(int, int, int, struct sprite FAR *);
 extern void free_layer(int);
 extern void show_layer(int);
 extern char frame_line[];
@@ -67,20 +72,20 @@ extern unsigned char frame_corner[4][32];
 /* One-character strings for the window sides; in CONST, referenced at
  * their original addresses until whole files are linked. */
 extern char frame_left[], frame_right[];
-extern void file_read(int, void far *, unsigned);
-extern void file_write(int, void far *, unsigned);
+extern void file_read(int, void FAR *, unsigned);
+extern void file_write(int, void FAR *, unsigned);
 
 void win_draw_frame(void);
 void win_wipe(void);
 void win_refresh(void);
 void win_print(char *text, int x, int y, int reset);
-void invert_region(struct region *r, char far *buf);
-void draw_frame(int x0, int y0, int x1, int y1, char far *buf, unsigned stride);
-int track_region(struct region *r, char far *buf);
+void invert_region(struct region *r, char FAR *buf);
+void draw_frame(int x0, int y0, int x1, int y1, char FAR *buf, unsigned stride);
+int track_region(struct region *r, char FAR *buf);
 
-void open_win(int type, int x, int y, int w, int h, struct sprite far *buf)
+void open_win(int type, int x, int y, int w, int h, struct sprite FAR *buf)
 {
-    struct sprite far *p;
+    struct sprite FAR *p;
 
     windows[3] = windows[2];
     windows[2] = windows[1];
@@ -203,7 +208,7 @@ void win_print(char *text, int x, int y, int reset)
             y0 = windows[0].clip.y0;
         }
         draw_text(x - windows[0].outer.x0, y - windows[0].outer.y0, line,
-                  (char far *)(windows[0].buf + 1), windows[0].stride);
+                  (char FAR *)(windows[0].buf + 1), windows[0].stride);
         if (windows[0].type != 7)
             show_rect(2, x, y0, windows[0].inner.x1, y + 7);
         else
@@ -232,7 +237,7 @@ void win_draw_frame(void)
     case 6:
         draw_frame(windows[0].outer.x0, windows[0].outer.y0,
                    windows[0].outer.x1, windows[0].outer.y1,
-                   (char far *)(windows[0].buf + 1), windows[0].stride);
+                   (char FAR *)(windows[0].buf + 1), windows[0].stride);
         break;
     default:
         bad_window();
@@ -242,7 +247,7 @@ void win_draw_frame(void)
 /* Fill the text area with colour 0xff. */
 void win_wipe(void)
 {
-    char far *p;
+    char FAR *p;
     register int cols;
     register int rows;
     int i;
@@ -251,7 +256,7 @@ void win_wipe(void)
     case 6:
         rows = windows[0].inner.y1 - windows[0].inner.y0 + 1;
         cols = (windows[0].inner.x1 - windows[0].inner.x0 + 1) / 2;
-        p = (char far *)windows[0].buf + windows[0].stride * 8 + 12;
+        p = (char FAR *)windows[0].buf + windows[0].stride * 8 + 12;
         break;
     default:
         bad_window();
@@ -361,9 +366,9 @@ int menu_key_event(int mode, int key)
         for (i = 0; i != windows[0].nregions; i++) {
             if (toupper(windows[0].regions[i].key) == key) {
                 for (j = 0; j != 3; j++) {
-                    invert_region(&windows[0].regions[i], (char far *)windows[0].buf);
+                    invert_region(&windows[0].regions[i], (char FAR *)windows[0].buf);
                     delay(1);
-                    invert_region(&windows[0].regions[i], (char far *)windows[0].buf);
+                    invert_region(&windows[0].regions[i], (char FAR *)windows[0].buf);
                     delay(1);
                 }
                 return windows[0].regions[i].value;
@@ -372,7 +377,7 @@ int menu_key_event(int mode, int key)
     } else {
         for (i = 0; i != windows[0].nregions; i++)
             if (mouse_in_region(&windows[0].regions[i]))
-                return track_region(&windows[0].regions[i], (char far *)windows[0].buf);
+                return track_region(&windows[0].regions[i], (char FAR *)windows[0].buf);
     }
     return -1;
 }
@@ -384,7 +389,7 @@ void clear_regions(void)
 
 /* Highlight a menu entry while the button is held over it; returns its
  * value if the button is released over it, else -1. */
-int track_region(register struct region *r, char far *buf)
+int track_region(register struct region *r, char FAR *buf)
 {
     int lit;
 
@@ -410,7 +415,7 @@ int track_region(register struct region *r, char far *buf)
 }
 
 /* Invert the pixels of a menu entry (4-bit pixels, two per byte). */
-void invert_region(struct region *r, char far *buf)
+void invert_region(struct region *r, char FAR *buf)
 {
     unsigned char rmask;
     int y1;
@@ -418,7 +423,7 @@ void invert_region(struct region *r, char far *buf)
     register int w;            /* bytes per line */
     unsigned char lft;
     int top;
-    unsigned char far *p;
+    unsigned char FAR *p;
     register int nr;            /* lines */
     int mod;                    /* bytes from the end of one line to the next */
 
@@ -456,7 +461,7 @@ void win_set_clip(int x, int y, int w, int h)
 
 void close_win(void)
 {
-    char far *p;
+    char FAR *p;
     unsigned n;
 
     switch (windows[0].type) {
@@ -486,10 +491,10 @@ void close_win(void)
 
 /* Draw a window frame into buf: border text along the top and bottom,
  * side characters down the edges, then mask the outermost pixels. */
-void draw_frame(int x0, int y0, int x1, int y1, char far *buf, unsigned stride)
+void draw_frame(int x0, int y0, int x1, int y1, char FAR *buf, unsigned stride)
 {
     register unsigned char *s;
-    char far *dp;
+    char FAR *dp;
     int w;
     int h;
     int i;
@@ -561,12 +566,12 @@ void draw_frame(int x0, int y0, int x1, int y1, char far *buf, unsigned stride)
 
 void save_windows(int fd)
 {
-    file_write(fd, (void far *)&windows[1], sizeof windows[1] * 3);
-    file_write(fd, (void far *)&windows[0], sizeof windows[0]);
+    file_write(fd, (void FAR *)&windows[1], sizeof windows[1] * 3);
+    file_write(fd, (void FAR *)&windows[0], sizeof windows[0]);
 }
 
 void load_windows(int fd)
 {
-    file_read(fd, (void far *)&windows[1], sizeof windows[1] * 3);
-    file_read(fd, (void far *)&windows[0], sizeof windows[0]);
+    file_read(fd, (void FAR *)&windows[1], sizeof windows[1] * 3);
+    file_read(fd, (void FAR *)&windows[0], sizeof windows[0]);
 }

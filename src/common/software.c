@@ -1,4 +1,5 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Running software, cyberspace and ICE fights: CS:7E62-C2B9.
  * The original may have been split into more files here; no padding
  * shows where.
@@ -6,11 +7,13 @@
  * layout (MSC 5.0 orders locals by a hash of their names).  Text is the
  * game's own, referred to by address. */
 
-extern void open_win(int, int, int, int, int, char far *);
+extern void open_win(int, int, int, int, int, char FAR *);
 extern void close_win(void);
 extern void win_wipe(void);
 extern void clear_regions(void);
-struct pt {int x, y;};
+DOS_LAYOUT_BEGIN
+struct pt {i16 x, y;};
+DOS_LAYOUT_END
 extern int ice_2592;
 extern char ice_hi[];
 extern char ice_lo[];
@@ -27,7 +30,9 @@ extern struct pt ice_path[];
 extern unsigned char soft_uses[];
 extern char ice_48ce;
 extern int ice_a640;
-struct icept {int x, y, v;};
+DOS_LAYOUT_BEGIN
+struct icept {i16 x, y, v;};
+DOS_LAYOUT_END
 extern struct icept ice_pts[];
 extern unsigned char ice_odds2[];
 extern char ice_c116_t[];
@@ -41,10 +46,14 @@ extern char *ice_tunes[];
 extern char *ice_tune;
 extern char *ice_note;
 extern char ice_lvls[];
-extern unsigned char far cyber_pix[];
+extern unsigned char FAR cyber_pix[];
 extern void *memmove(void *, void *, unsigned);
 void ice_bf63(void);
-void ice_c07a();
+#ifdef PLAT_DOS
+void ice_c07a();                /* no prototype: its callers widen */
+#else
+void ice_c07a(int, int, char);
+#endif
 extern void message_wait(char *);
 void ice_c116(void);
 void ice_bd96(void);
@@ -54,14 +63,16 @@ extern void win_print_new(char *, int, int);
 extern int wait_menu_event(int);
 /* the key it leaves in al is used here (pick_target) */
 extern unsigned char wait_release(void);
-extern void far sound_event(int);
+extern void FAR sound_event(int);
 void add_key_region(int, int, int, int, int);
 
+DOS_LAYOUT_BEGIN
 struct region {
-    int x0, y0, x1, y1;
-    int value;
-    int key;
+    i16 x0, y0, x1, y1;
+    i16 value;
+    i16 key;
 };
+DOS_LAYOUT_END
 extern void win_add_region(struct region);
 extern char *item_name(int);
 extern int sprintf();
@@ -78,9 +89,11 @@ void run_soft3(void);
 void run_soft4(void);
 void run_soft7(void);
 extern int input_line(char *, int, int, int);
-extern int strcmpi(char *, char *);
-extern void load_resource(char *, void far *);
-extern void far_strcpy(char far *, char far *);
+#ifdef PLAT_DOS
+extern int strcmpi(char *, char *);     /* elsewhere: port.h, compat.c */
+#endif
+extern void load_resource(char *, void FAR *);
+extern void far_strcpy(char FAR *, char FAR *);
 void show_text(int);
 void text_menu(void);
 void text_toggle(void);
@@ -92,13 +105,15 @@ extern void cyber_setup(int);
 extern void free_layer(int);
 extern void close_window(void);
 void cyber_init(void);
+DOS_LAYOUT_BEGIN
 struct sprite {
-    int x, y;
-    int w, h;
+    i16 x, y;
+    i16 w, h;
 };
-extern void load_anim(char *, void far *);
+DOS_LAYOUT_END
+extern void load_anim(char *, void FAR *);
 extern void load_bank(int);
-extern void place_sprite(int, int, int, struct sprite far *, int);
+extern void place_sprite(int, int, int, struct sprite FAR *, int);
 extern void flush_cursor(void);
 void load_site_sprites(void);
 void draw_hbar(int);
@@ -139,7 +154,7 @@ void ice_say(int);
 void ice_final(void);
 void ice_after(void);
 void cyber_step(void);
-extern void draw_sprite(int, int, int, char far *, int);
+extern void draw_sprite(int, int, int, char FAR *, int);
 void draw_grid(int, int);
 int draw_site(int, int, int);
 extern void draw_cursor();     /* (layer, x, y, sprite, flag) here */
@@ -152,7 +167,9 @@ extern void start_delay(int);
 extern int delay_done(void);
 extern void update_mouse(void);
 int run_link(int);
+#ifdef PLAT_DOS
 extern char *strupr(char *);
+#endif
 extern int strcmp(char *, char *);
 extern int find_resource(char *);
 extern void win_set_clip(int, int, int, int);
@@ -180,7 +197,7 @@ unsigned char *script_op15(unsigned char *);
 int collect_records(char *, char *);
 char *record_name(char *);
 extern char *strcpy(char *, char *);
-extern char *far date_string(int);
+extern char *FAR date_string(int);
 extern void printf(char *);
 extern void quit_game(void);
 void records_clear(void);
@@ -191,7 +208,7 @@ void msg_line();
 void msg_extra();
 extern void win_blank_line(int);
 extern char *nth_string(char *, int);
-extern void far site_handler();
+extern void FAR site_handler();
 
 extern int no_tail;             /* also: no software of the kinds below */
 extern int soft_list[];
@@ -233,7 +250,7 @@ extern char s7_unknown[];
 extern int have_text;
 extern unsigned char text_num;
 extern char text_res_fmt[];
-extern char far text_buf[];
+extern char FAR text_buf[];
 extern char text_title[];
 extern char text_flag;
 extern unsigned char text_sel;
@@ -257,18 +274,20 @@ extern char link_title[];
 extern char link_prompt[];
 extern char link_unknown[];
 extern char link_too_low[];
+DOS_LAYOUT_BEGIN
 struct site {
     char pad0;
     unsigned char branches;     /* how many entries the word list has */
     char pad[4];
-    int lines;                  /* offsets into the script */
-    int pad2;
-    int words;
-    int targets;
-    int script;
-    char *state;
-    long handler;
+    i16 lines;                  /* offsets into the script */
+    i16 pad2;
+    i16 words;
+    i16 targets;
+    i16 script;
+    u16 state;                  /* DS offset of link_state */
+    i32 handler;                /* far address of site_handler */
 };
+DOS_LAYOUT_END
 extern struct site *cur_site;
 extern char link_res_fmt[];
 extern char text_lines[];
@@ -303,8 +322,8 @@ extern char s8_full[];
 extern char s8_ok[];
 extern char s8_blank[];
 extern char world_res[];
-extern unsigned char far room_geoms[];
-extern int far room_state[];
+extern unsigned char FAR room_geoms[];
+extern int FAR room_state[];
 extern char *cur_op;
 extern char rec_tab0[];
 extern char rec_tab1[];
@@ -345,8 +364,8 @@ extern char num_fmt[];
 extern char pw_show_title[];
 extern int health;
 extern int player_dead;
-extern char far cyber_images[];
-extern char far *cyber_gfx;
+extern char FAR cyber_images[];
+extern char FAR *cyber_gfx;
 extern int cyber_var1;
 extern unsigned cyber_var2;
 extern char in_cyber;
@@ -372,16 +391,16 @@ extern int dir_dy[];
 extern char pos_x_fmt[];
 extern char pos_y_fmt[];
 extern char zone_fmt[];
-extern char far walk_images[];
-extern char far cyber_img1[];
-extern char far cyber_img2[];
-extern char far cyber_img3[];
-extern char far cyber_img4[];
-extern char far cyber_img5[];
-extern struct sprite far full_screen;
-extern struct sprite far cyber_back;
-extern struct sprite far cyber_panel;
-extern char far *cyber_sprites[9];
+extern char FAR walk_images[];
+extern char FAR cyber_img1[];
+extern char FAR cyber_img2[];
+extern char FAR cyber_img3[];
+extern char FAR cyber_img4[];
+extern char FAR cyber_img5[];
+extern struct sprite FAR full_screen;
+extern struct sprite FAR cyber_back;
+extern struct sprite FAR cyber_panel;
+extern char FAR *cyber_sprites[9];
 extern struct sprite ice_blank;
 extern char cyber_res1[];
 extern char cyber_res2[];
@@ -394,7 +413,7 @@ extern char cyber_map[][32];
 extern int site_pos_fb[];
 extern int site_pos_lr[];
 extern int site_w[];
-extern char far *site_sprites[];
+extern char FAR *site_sprites[];
 extern char site_res[];
 extern char ice_flag;
 extern char ice_id;
@@ -422,10 +441,10 @@ extern char ice_data[];
 extern char ice_spr[];
 extern char ice_res[];
 extern char ice_fmt[];
-extern struct sprite far *ice_frames[];
-extern struct sprite far *ice_pics[];
-extern struct sprite far *ice_tab[];
-extern char far ice_gfx[];
+extern struct sprite FAR *ice_frames[];
+extern struct sprite FAR *ice_pics[];
+extern struct sprite FAR *ice_tab[];
+extern char FAR ice_gfx[];
 extern char ice_res1[];
 extern char ice_res2[];
 extern char ice_res3[];
@@ -445,7 +464,7 @@ extern char ice_res5[];
 extern int ice_48bd;
 extern int ice_48c3;
 extern char ice_48eb;
-extern char far ice_win[];
+extern char FAR ice_win[];
 extern char ice_ask_t[];
 extern char ice_ask_f[];
 extern char ice_ask_q[];
@@ -457,7 +476,7 @@ extern char *ice_ptr[];
 extern char ice_48cc;
 extern char deck_slots[];
 extern char items[];
-extern unsigned char far screen_buf[];   /* addressed from segment 1919 */
+extern unsigned char FAR screen_buf[];   /* addressed from segment 1919 */
 
 void software_menu(void)
 {
@@ -467,7 +486,7 @@ void software_menu(void)
     int countb;
     int choice;
 
-    open_win(6, 7, 17, 25, 6, (char far *)0);
+    open_win(6, 7, 17, 25, 6, (char FAR *)0);
     topl = 0;
     for (;;) {
         win_wipe();
@@ -752,7 +771,7 @@ void open_text(int menu)
     if (have_text) {
         if (text_buf[0] == -1) {
             sprintf(name, text_res_fmt, text_num - 0x35);
-            load_resource(name, (void far *)text_buf);
+            load_resource(name, (void FAR *)text_buf);
             show_text(1);
             return;
         }
@@ -765,7 +784,7 @@ void open_text(int menu)
 }
 
 /* Step past n strings. */
-char far *skip_strings(char far *p, int n)
+char FAR *skip_strings(char FAR *p, int n)
 {
     for (; n != 0; n--)
         while (*p++ != 0)
@@ -776,11 +795,11 @@ char far *skip_strings(char far *p, int n)
 /* Print text string n (counted from 0x15) at x, y. */
 void print_text(int n, int x, int y)
 {
-    char far *p;
+    char FAR *p;
     char buf[256];
 
     p = skip_strings(text_buf, n - 0x15);
-    far_strcpy((char far *)buf, p);
+    far_strcpy((char FAR *)buf, p);
     win_print_new(buf, x, y);
 }
 
@@ -790,7 +809,7 @@ void show_text(int first)
     int spare;
     int choice;
 
-    open_win(6, 7, 17, 24, 6, (char far *)0);
+    open_win(6, 7, 17, 24, 6, (char FAR *)0);
     if (first) {
         print_text(0x15, 0, 0);
         soft_wait();
@@ -849,9 +868,9 @@ void text_menu(void)
         return;
     if (text_buf[0] == -1) {
         sprintf(name, text_res_fmt2, text_num - 0x35);
-        load_resource(name, (void far *)text_buf);
+        load_resource(name, (void FAR *)text_buf);
     }
-    open_win(6, 7, 17, 24, 6, (char far *)0);
+    open_win(6, 7, 17, 24, 6, (char FAR *)0);
     print_text(0x16, 1, 0);
     print_text(text_sel, 1, 1);
     soft_wait();
@@ -896,7 +915,7 @@ void connect(char *p)
     int i;
     char *name;
 
-    open_win(6, 1, 16, 20, 3, (char far *)0);
+    open_win(6, 1, 16, 20, 3, (char FAR *)0);
     if ((last_item == 0x53 || item_room[last_item] != -1) && p[1] >= 6) {
         win_print_new(link_title, 0, 1);
         add_key_region(0, 1, 20, 0, '1');
@@ -962,9 +981,13 @@ int can_connect(int n)
 
     sprintf(name, link_res_fmt, n);
     if (find_resource(name)) {
-        load_resource(name, (void far *)text_lines);
-        cur_site->state = link_state;
+        load_resource(name, (void FAR *)text_lines);
+        cur_site->state = DS_OFF(link_state);
+#ifdef PLAT_DOS
         cur_site->handler = (long)site_handler;
+#else
+        cur_site->handler = (i32)PLAT_TRAP_SEG << 16;
+#endif
         return 1;
     }
     return 0;
@@ -976,7 +999,7 @@ int pick_target(void)
     int saved;
     int c;
 
-    open_win(6, 1, 1, 38, 16, (char far *)0);
+    open_win(6, 1, 1, 38, 16, (char FAR *)0);
     win_set_clip(0, 2, 38, 14);
     targets_top = 0;
     run_script(cur_site->targets);
@@ -1037,11 +1060,15 @@ void run_script(int start)
                 pc += 5;
                 break;
             case 3: {
-                char far *fn;
+#ifdef PLAT_DOS
+                char FAR *fn;
 
-                fn = (char far *)script_base;
+                fn = (char FAR *)script_base;
                 fn += (pc[2] << 8) + pc[1];
-                (*(void (far *)())fn)();
+                (*(void (FAR *)())fn)();
+#else
+                plat_run_code(DS_OFF(script_base) + (pc[2] << 8) + pc[1]);
+#endif
                 pc += 3;
                 break;
             }
@@ -1218,9 +1245,9 @@ void script_op4(unsigned char *op)
     int savede;
     struct region rg;
     int i;
-    int *q;
+    i16 *q;
 
-    q = (int *)(op + 2);
+    q = (i16 *)(op + 2);
     savede = n_choices;
     n_choices = op[1];
     for (;;) {
@@ -1253,7 +1280,7 @@ void script_op4(unsigned char *op)
             n_choices = savede;
             return;
         } else
-            run_script(((int *)(q[1] + script_base))[i - 1]);
+            run_script(((i16 *)(q[1] + script_base))[i - 1]);
     }
     n_choices = savede;
 }
@@ -1264,11 +1291,11 @@ void script_op8(unsigned char *op)
     unsigned char *levs;
     int count;
     int i;
-    int *qb;
+    i16 *qb;
     unsigned char *items;
 
     count = op[1] - 1;
-    qb = (int *)(op + 2);
+    qb = (i16 *)(op + 2);
     items = qb[0] + script_base;
     levs = qb[1] + script_base;
     clear_regions();
@@ -1309,9 +1336,9 @@ void script_op8(unsigned char *op)
 void reset_world(void)
 {
     register int n;
-    int far *p;
+    int FAR *p;
 
-    load_resource(world_res, (void far *)room_geoms);
+    load_resource(world_res, (void FAR *)room_geoms);
     for (n = 0x2140, p = room_state; n != 0; n--)
         *p++ = 0;
     for (n = 3; n <= 10; n++)
@@ -1352,7 +1379,7 @@ unsigned char *script_op15(unsigned char *op)
         break;
     }
     if (cur_op[4] == 0)
-        load_resource(cur_op + 6, (void far *)base);
+        load_resource(cur_op + 6, (void FAR *)base);
     zd = 0;
     if ((count = collect_records(base, list)) != 0) {
         topk = 0;
@@ -1405,8 +1432,8 @@ edit:
                 win_print_new(recd, 6, 6);
                 win_print_new(recd + 0x13, 6, 7);
                 sprintf(frame_line, rec_info_fmt,
-                        nth_string(*(int *)cur_op + script_base, 0),
-                        nth_string(*(int *)cur_op + script_base, recd[0x1f] + 1));
+                        nth_string(*(i16 *)cur_op + script_base, 0),
+                        nth_string(*(i16 *)cur_op + script_base, recd[0x1f] + 1));
                 win_print_new(frame_line, 0, 8);
                 if ((ck = wait_menu_event(1)) == -1)
                     goto out;
@@ -1795,19 +1822,19 @@ void cyber_init(void)
 {
     int i;
 
-    load_anim(cyber_res1, (void far *)walk_images);
+    load_anim(cyber_res1, (void FAR *)walk_images);
     show_layer(9);
-    load_anim(cyber_res2, (void far *)&full_screen);
+    load_anim(cyber_res2, (void FAR *)&full_screen);
     load_bank(10);
     draw_hbar(0);
     draw_vbar(0);
-    load_anim(cyber_res3, (void far *)&cyber_back);
+    load_anim(cyber_res3, (void FAR *)&cyber_back);
     load_bank(9);
     show_layer(9);
     place_sprite(9, 0, 0, &cyber_back, 1);
-    load_anim(cyber_res4, (void far *)&cyber_panel);
+    load_anim(cyber_res4, (void FAR *)&cyber_panel);
     load_bank(8);
-    cyber_sprites[8] = cyber_sprites[4] = cyber_sprites[0] = (char far *)&cyber_panel;
+    cyber_sprites[8] = cyber_sprites[4] = cyber_sprites[0] = (char FAR *)&cyber_panel;
     cyber_sprites[1] = walk_images;
     cyber_sprites[2] = cyber_img1;
     cyber_sprites[3] = cyber_img2;
@@ -1816,14 +1843,14 @@ void cyber_init(void)
     cyber_sprites[7] = cyber_img5;
     for (i = 3; i != 7; i++) {
         show_layer(i);
-        place_sprite(i, 0, 0, (struct sprite far *)&ice_blank, 0);
+        place_sprite(i, 0, 0, (struct sprite FAR *)&ice_blank, 0);
     }
     show_layer(8);
-    place_sprite(8, 0, 0x41, (struct sprite far *)cyber_sprites[0], 1);
+    place_sprite(8, 0, 0x41, (struct sprite FAR *)cyber_sprites[0], 1);
     load_site_sprites();
     flush_cursor();
     show_layer(10);
-    open_win(7, 0, 120, 320, 80, (char far *)&full_screen);
+    open_win(7, 0, 120, 320, 80, (char FAR *)&full_screen);
     clear_regions();
     add_full_region(0xa0, 0x7e, 0xb1, 0x8b, 1, 'i');
     add_full_region(0xb8, 0x7e, 0xc7, 0x8b, 2, 's');
@@ -1837,7 +1864,7 @@ void cyber_init(void)
 /* One frame of a move; on the last, move a square and enter any site. */
 void cyber_step(void)
 {
-    char far *spr;
+    char FAR *spr;
 
     if (cyber_steps != 0) {
         switch (walk_dir) {
@@ -1909,7 +1936,7 @@ void draw_grid(int gx, int gy)
                 if (cyber_map[(dya + gy) & 0x1f][(dxb + gx) & 0x1f] != -1 && layer != 7)
                     layer += draw_site(dxb, dya, layer);
         while (layer != 7) {
-            draw_sprite(layer, 0, 0, (char far *)&ice_blank, 0);
+            draw_sprite(layer, 0, 0, (char FAR *)&ice_blank, 0);
             layer++;
         }
         flush_cursor();
@@ -1955,16 +1982,16 @@ void load_site_sprites(void)
     int i;
     struct sprite *p;
 
-    load_anim(site_res, (void far *)text_lines);
+    load_anim(site_res, (void FAR *)text_lines);
     for (i = 3; i != 7; i++)
         load_bank(i);
     p = (struct sprite *)text_lines;
-    site_sprites[0] = (char far *)text_lines;
+    site_sprites[0] = (char FAR *)text_lines;
     qh = text_lines;
     qh += ((struct sprite *)text_lines)->w * ((struct sprite *)text_lines)->h + 8;
-    site_sprites[1] = (char far *)(p = (struct sprite *)qh);
+    site_sprites[1] = (char FAR *)(p = (struct sprite *)qh);
     qh += p->w * p->h + 8;
-    site_sprites[2] = (char far *)(p = (struct sprite *)qh);
+    site_sprites[2] = (char FAR *)(p = (struct sprite *)qh);
 }
 
 /* The horizontal gauge: n pixels in three colour bands. */
@@ -2011,7 +2038,7 @@ void draw_vbar(int n)
  * bytes a row) and show it. */
 void fill_rect(int x0, int y0, int x1, int y1, int color)
 {
-    unsigned char far *pk;
+    unsigned char FAR *pk;
     int yb;
     char k;
     int w;
@@ -2064,7 +2091,7 @@ void cyber_enter(void)
         sound_event(0);
         last_key = 0;
         if (!cyber_auto) {
-            open_win(6, 12, 20, 21, 1, (char far *)0);
+            open_win(6, 12, 20, 21, 1, (char FAR *)0);
             win_print_new(ice_ask, 0, 0);
             add_key_region(16, 0, 1, 'y', 'y');
             add_key_region(18, 0, 1, 'n', 'n');
@@ -2257,15 +2284,15 @@ void ice_ae8c(void)
     ice_48c6 = 1;
     ice_252b = 1;
     ice_252c = 1;
-    cyber_var1 = *(int far *)(cyber_gfx + 8);
+    cyber_var1 = *(i16 FAR *)(cyber_gfx + 8);
     cyber_var2 = 0x7ff;
     ice_id = cyber_gfx[10];
     ice_var = 0x80;
-    load_resource(ice_res, (void far *)ice_data);
+    load_resource(ice_res, (void FAR *)ice_data);
     sprintf(buf, ice_fmt, ice_id);
-    load_anim(buf, (void far *)ice_spr);
+    load_anim(buf, (void FAR *)ice_spr);
     load_bank(6);
-    draw_sprite(6, 0, 0, (char far *)ice_spr, 0);
+    draw_sprite(6, 0, 0, (char FAR *)ice_spr, 0);
     flush_cursor();
 }
 
@@ -2281,42 +2308,42 @@ void ice_after(void)
 }
 
 /* Load the graphics for a fight. */
-#define SPR(p) ((struct sprite far *)(p))
+#define SPR(p) ((struct sprite FAR *)(p))
 
 void ice_setup(void)
 {
     int i;
-    char far *s;
+    char FAR *s;
 
     for (i = 3; i != 7; i++)
         free_layer(i);
     flush_cursor();
     show_layer(8);
-    load_anim(ice_res1, (void far *)&cyber_back);
+    load_anim(ice_res1, (void FAR *)&cyber_back);
     load_bank(9);
     show_layer(9);
     place_sprite(9, 0, 0, &cyber_back, 1);
-    load_resource(ice_res2, (void far *)cyber_images);
-    load_anim(ice_res3, (void far *)walk_images);
+    load_resource(ice_res2, (void FAR *)cyber_images);
+    load_anim(ice_res3, (void FAR *)walk_images);
     load_bank(7);
     load_bank(5);
     for (i = 0, s = walk_images; i != 8; i++) {
-        ice_frames[i] = (struct sprite far *)s;
+        ice_frames[i] = (struct sprite FAR *)s;
         s += (unsigned)SPR(s)->w * SPR(s)->h + 8;
     }
     cyber_gfx = &cyber_images[link_sel * 44];
     cyber_var4 = 1;
     place_sprite(7, 0x68, 0x16, ice_frames[0], 0);
-    place_sprite(6, 0xa0, 0x48, (struct sprite far *)site_sprites[0], 0);
+    place_sprite(6, 0xa0, 0x48, (struct sprite FAR *)site_sprites[0], 0);
     place_sprite(5, 0x68, 0x2a, ice_frames[1], 0);
     flush_cursor();
-    load_anim(ice_res4, (void far *)ice_gfx);
+    load_anim(ice_res4, (void FAR *)ice_gfx);
     s = ice_gfx;
-    ice_pics[0] = (struct sprite far *)ice_gfx;
+    ice_pics[0] = (struct sprite FAR *)ice_gfx;
     s += (unsigned)SPR(s)->w * SPR(s)->h + 8;
-    ice_pics[1] = (struct sprite far *)s;
+    ice_pics[1] = (struct sprite FAR *)s;
     for (i = 0; i != 5; i++) {
-        ice_tab[i] = (struct sprite far *)s;
+        ice_tab[i] = (struct sprite FAR *)s;
         s += (unsigned)SPR(s)->w * SPR(s)->h + 8;
     }
     load_bank(3);
@@ -2341,7 +2368,7 @@ void ice_show(void)
     ice_252b = 1;
     ice_252c = 1;
     *cyber_gfx = 0;
-    cyber_var1 = *(int far *)(cyber_gfx + 5);
+    cyber_var1 = *(i16 FAR *)(cyber_gfx + 5);
     cyber_var2 = 0x7ff;
     ice_id = cyber_gfx[10];
     ice_var = 0x80;
@@ -2351,7 +2378,7 @@ void ice_end(int won)
 {
     if (won)
         sound_event(9);
-    draw_sprite(6, 0, 0, (char far *)&ice_blank, 0);
+    draw_sprite(6, 0, 0, (char FAR *)&ice_blank, 0);
     free_layer(5);
     free_layer(7);
     flush_cursor();
@@ -2375,7 +2402,7 @@ void ice_b25e(void)
 
 void ice_cb(void)
 {
-    ice_48bf = ice_48c8 ? *(int far *)(cyber_gfx + 0x2a) : *(int far *)(cyber_gfx + 1);
+    ice_48bf = ice_48c8 ? *(i16 FAR *)(cyber_gfx + 0x2a) : *(i16 FAR *)(cyber_gfx + 1);
     ice_b6cf();
 }
 
@@ -2412,8 +2439,8 @@ void ice_b346(void)
         return;
     ice_252c = ice_252b;
     if (!cyber_no_draw || (cyber_flip ^= 1) != 0) {
-        draw_sprite(7, 0, 0, (char far *)ice_frames[ice_2529], 0);
-        draw_sprite(5, 0, 0, (char far *)ice_frames[ice_2529 + 1], 0);
+        draw_sprite(7, 0, 0, (char FAR *)ice_frames[ice_2529], 0);
+        draw_sprite(5, 0, 0, (char FAR *)ice_frames[ice_2529 + 1], 0);
     } else
         return;
     ice_2529 = (ice_2529 + 2) & 7;
@@ -2438,7 +2465,7 @@ void ice_b3de(void)
 void ice_b43e(void)
 {
     int i;
-    char far *s;
+    char FAR *s;
 
     if (*cyber_gfx < 0)
         return;
@@ -2448,16 +2475,16 @@ void ice_b43e(void)
         return;
     if (ice_48c7 != -1) {
         if (--ice_48c7 == 0) {
-            load_anim(ice_res5, (void far *)walk_images);
+            load_anim(ice_res5, (void FAR *)walk_images);
             load_bank(7);
             load_bank(5);
             for (i = 0, s = walk_images; i != 8; i++) {
-                ice_frames[i] = (struct sprite far *)s;
+                ice_frames[i] = (struct sprite FAR *)s;
                 s += (unsigned)SPR(s)->w * SPR(s)->h + 8;
             }
             for (i = 0; i != 8; i += 2) {
-                draw_sprite(7, 0, 0, (char far *)ice_frames[i], 0);
-                draw_sprite(5, 0, 0, (char far *)ice_frames[i + 1], 0);
+                draw_sprite(7, 0, 0, (char FAR *)ice_frames[i], 0);
+                draw_sprite(5, 0, 0, (char FAR *)ice_frames[i + 1], 0);
                 flush_cursor();
                 delay(2);
             }
@@ -2615,7 +2642,7 @@ void ice_b831(int i)
     if (f == 0)
         place_sprite(i + 3, pt->x, pt->y, ice_pics[f], 0);
     else
-        draw_sprite(i + 3, 0, 0, (char far *)ice_pics[f], 0);
+        draw_sprite(i + 3, 0, 0, (char FAR *)ice_pics[f], 0);
 }
 
 /* Slot animation 1: follow the slot's path. */
@@ -2669,7 +2696,7 @@ void ice_b98e(int i)
         }
     } else {
         pic = ice_dir[i] ? ice_left : ice_right;
-        draw_sprite(i + 3, 0, 0, (char far *)ice_tab[f], 0);
+        draw_sprite(i + 3, 0, 0, (char FAR *)ice_tab[f], 0);
     }
 }
 
@@ -2711,14 +2738,14 @@ void ice_ba4c(void)
 /* The ICE breaks up. */
 void ice_bac8(void)
 {
-    char far *sp;
+    char FAR *sp;
     int i;
 
     sound_event(9);
     for (i = 0; i != 8; i++) {
         ice_bb5d(ice_2529, ice_mask[i]);
-        draw_sprite(7, 0, 0, (char far *)ice_frames[ice_2529], 0);
-        draw_sprite(5, 0, 0, (char far *)ice_frames[ice_2529 + 1], 0);
+        draw_sprite(7, 0, 0, (char FAR *)ice_frames[ice_2529], 0);
+        draw_sprite(5, 0, 0, (char FAR *)ice_frames[ice_2529 + 1], 0);
         flush_cursor();
         delay(2);
     }
@@ -2731,12 +2758,12 @@ void ice_bb5d(int f, unsigned char mask)
     int kc;
     int n;
     int half;
-    char far *dst;
-    struct sprite far *spr;
+    char FAR *dst;
+    struct sprite FAR *spr;
 
     for (half = 0; half != 2; half++) {
         spr = ice_frames[f++];
-        dst = (char far *)spr + 8;
+        dst = (char FAR *)spr + 8;
         n = spr->w * spr->h;
         for (kc = 0; kc != n; kc++)
             *dst++ &= mask;
@@ -2782,7 +2809,7 @@ void ice_bc49(void)
     case 6:
         ice_pause = 0x1f;
         ice_timer = 0x1f;
-        open_win(6, 9, 0x11, 0x11, 5, (char far *)0);
+        open_win(6, 9, 0x11, 0x11, 5, (char FAR *)0);
         win_print_new(ice_6_msg, 0, 1);
         break;
     case 10:
@@ -2911,7 +2938,7 @@ void ice_bf63(void)
     long maxd;
     long cur;
 
-    maxd = ice_48c8 ? *(unsigned far *)(cyber_gfx + 8) : *(unsigned far *)(cyber_gfx + 5);
+    maxd = ice_48c8 ? *(u16 FAR *)(cyber_gfx + 8) : *(u16 FAR *)(cyber_gfx + 5);
     cur = (unsigned)cyber_var1;
     maxd = (maxd - cur) * 0x37 / maxd;
     ((void (*)())draw_hbar)(maxd);
@@ -2971,7 +2998,7 @@ int ice_c0d6(int x, int y)
 void ice_c116(void)
 {
     ice_pause = 0;
-    open_win(6, 9, 0x11, 0x11, 5, (char far *)0);
+    open_win(6, 9, 0x11, 0x11, 5, (char FAR *)0);
     show_thing(0x4d, 0, 0, 1, 0);
     win_print_new(ice_c116_t, 0, 2);
     if ((unsigned char)rand() < ice_odds2[cur_soft_level] && cyber_gfx[7] >= 0) {
@@ -2993,17 +3020,17 @@ void ice_final(void)
     int i;
 
     cyber_setup(-1);
-    load_resource(ice_res6, (void far *)ice_data);
+    load_resource(ice_res6, (void FAR *)ice_data);
     for (i = 0; i != 8; i++)
         ice_say(i);
     ice_end(1);
     for (i = 0; i != 11; i++)
         show_layer(i);
-    load_anim(ice_res7, (void far *)&full_screen);
+    load_anim(ice_res7, (void FAR *)&full_screen);
     sound_event(14);
     load_bank(10);
-    open_win(7, 0, 0, 0x140, 0xc8, (char far *)&full_screen);
-    open_win(6, 1, 0x14, 0x26, 4, (char far *)0);
+    open_win(7, 0, 0, 0x140, 0xc8, (char FAR *)&full_screen);
+    open_win(6, 1, 0x14, 0x26, 4, (char FAR *)0);
     p = ice_data;
     for (i = 0; i != 8; i++)
         while (*p++ != 0)

@@ -1,20 +1,25 @@
 /* cflags: /Zi */
+#include "port.h"
 /* The inventory panel: CS:6BE0-...
  * The end of this original source file is not known yet.
  * Names are provisional, chosen from how the values are used; the odd
  * local names give the original frame layout (MSC 5.0 orders locals by a
  * hash of their names).  Text is the game's own, referred to by address. */
 
+DOS_LAYOUT_BEGIN
 struct region {
-    int x0, y0, x1, y1;
-    int value;
-    int key;
+    i16 x0, y0, x1, y1;
+    i16 value;
+    i16 key;
 };
+DOS_LAYOUT_END
 
+DOS_LAYOUT_BEGIN
 struct item {
     char id;                    /* 0xff: none */
     char data[3];
 };
+DOS_LAYOUT_END
 
 extern void open_window();
 extern void close_window(void);

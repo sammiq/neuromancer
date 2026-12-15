@@ -1,4 +1,5 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Room code: the per-room script block loaded at DS:A8E8 and the calls
  * into it, site commands, animations: CS:05F6-24F6 (a nop pad follows, so
  * the original file ends there).  Names are provisional; the odd local names give the original frame
@@ -6,18 +7,24 @@
  * game's own, referred to by address. */
 
 /* The header of the loaded room block; offsets are from its start. */
+DOS_LAYOUT_BEGIN
 struct rbuf {
-    void (far *fn)();
-    char *state;
-    int offs[1];
+#ifdef PLAT_DOS
+    void (FAR *fn)();   /* site_handler: the block's code calls it */
+#else
+    u16 fn[2];          /* PLAT_TRAP_SEG:0000, see platform.h */
+#endif
+    u16 state;          /* DS offset of link_state */
+    i16 offs[1];
 };
+DOS_LAYOUT_END
 
 extern void printf(char *);
 extern unsigned char wait_release(void);
 extern void quit_game(void);
 extern void show_lines(char *);
 extern void draw_lines();
-extern void far site_handler();
+extern void FAR site_handler();
 extern void anim_tick(void);
 void room_enter(void);
 extern void obj_say(int, int, int, int);
@@ -29,8 +36,13 @@ extern void type_line(char *, int, int, int);
 extern int player_x, player_y;
 extern int text_mode;       /* nonzero: the room asks for typed text */
 extern int text_col, text_row;
-extern int script_cmp(char *);
+#ifdef PLAT_DOS
+extern int script_cmp(char *);          /* returns the next op's address */
 extern int script_test(char *);
+#else
+extern unsigned char *script_cmp(unsigned char *);
+extern unsigned char *script_test(unsigned char *);
+#endif
 extern int add_item();
 extern int enter_cmd(int);
 extern void go_room(int);
@@ -53,6 +65,7 @@ extern char give_flag;
 extern int slot_items[4];
 extern int say_tbl[];
 
+DOS_LAYOUT_BEGIN
 struct obj {            /* 7 bytes, unpadded */
     char room;
     char kind;
@@ -60,21 +73,24 @@ struct obj {            /* 7 bytes, unpadded */
     char val[2];        /* script position, or a value */
     unsigned char x, y;
 };
+DOS_LAYOUT_END
 extern struct obj room_objs[];
 
 /* used by site_handler */
+DOS_LAYOUT_BEGIN
 struct site {
     char pad0;
     unsigned char branches;
     char pad[4];
-    int lines;
-    int pad2;
-    int words;
-    int targets;
-    int script;
-    char *state;
-    long handler;
+    i16 lines;
+    i16 pad2;
+    i16 words;
+    i16 targets;
+    i16 script;
+    u16 state;          /* DS offset of link_state */
+    i32 handler;        /* far address of site_handler */
 };
+DOS_LAYOUT_END
 extern struct site *cur_site;
 extern unsigned char *script_base;
 extern char frame_line[];
@@ -104,7 +120,7 @@ extern void win_blank_line(int);
 extern void win_print_new(char *, int, int);
 extern void win_wipe(void);
 extern void delay(int);
-extern void far sound_event(int);
+extern void FAR sound_event(int);
 extern int search_text(char *, char *, int);
 extern void trade_menu(void);
 extern void settle_menu(int);
@@ -114,7 +130,9 @@ extern void acct_withdraw(void);
 extern void acct_deposit(void);
 extern void show_res_text(int, int);
 extern int input_line(char *, int, int, int);
+#ifdef PLAT_DOS
 extern int strcmpi(char *, char *);
+#endif
 extern int sprintf();
 extern int is_number(char *);
 extern long atol(char *);
@@ -132,9 +150,11 @@ extern void update_mouse(void);
 extern int poll_input(void);
 extern int strnicmp(char *, char *, int);
 int is_text_char(int);
-extern char *far date_string(int);
+extern char *FAR date_string(int);
 extern void input_text(char *, int, int, int, int, int, int);
+#ifdef PLAT_DOS
 extern char *strupr(char *);
+#endif
 extern char *strstr(char *, char *);
 extern char search_rank;
 extern unsigned char trade_stock[2], trade_held[2];
@@ -147,9 +167,9 @@ extern int atoi(char *);
 extern char msg_flag1;
 extern char fmt_bank_cash[], fmt_bank_saved[];
 extern char text_lines[];
-extern char far text_save[];
-extern void far_memcpy(char far *, char far *, int);
-extern void load_resource(char *, void far *);
+extern char FAR text_save[];
+extern void far_memcpy(char FAR *, char FAR *, int);
+extern void load_resource(char *, void FAR *);
 extern void win_print_at(char *, int, int);
 extern char *item_name();
 extern char *inv_entries;
@@ -162,30 +182,32 @@ void list_header_a(int, int);
 void list_line_a(int, int);
 void list_header_b(int, int);
 void list_line_b(int, int);
-extern void open_win(int, int, int, int, int, char far *);
+extern void open_win(int, int, int, int, int, char FAR *);
 extern void close_win(void);
 extern int choose(int, int, void (*)(), void (*)(), int, int, int);
-extern char far ice_win[];
+extern char FAR ice_win[];
 extern char deck_slots[], items[];
 
+DOS_LAYOUT_BEGIN
 struct frame {
-    int delay;          /* ticks to show it */
-    int ofs;            /* of its picture, from the end of the frame list */
+    i16 delay;          /* ticks to show it */
+    i16 ofs;            /* of its picture, from the end of the frame list */
 };
+DOS_LAYOUT_END
 struct anim {           /* 14 bytes */
     int n;              /* frames */
-    struct frame far *data;
-    struct frame far *end;  /* the pictures follow the frame list */
+    struct frame FAR *data;
+    struct frame FAR *end;  /* the pictures follow the frame list */
     int wait;
     int t;              /* current frame */
 };
 extern long anim_last;
-extern char far room_frame[];
-extern char far win_default_buf[];
-extern void unpack_pic(char far *, char far *, int);
+extern char FAR room_frame[];
+extern char FAR win_default_buf[];
+extern void unpack_pic(char FAR *, char FAR *, int);
 extern long bios_ticks(void);
 extern void show_rect_pic(int, int, int, int);
-void anim_draw(unsigned char far *);
+void anim_draw(unsigned char FAR *);
 extern int video_mode;
 extern char xlat_tbl[];
 extern unsigned char nib_tbl0[], nib_tbl1[];
@@ -193,10 +215,11 @@ extern unsigned char nib_idx0[], nib_idx1[];
 extern struct anim anims[];
 extern int anim_count, anim_delay;
 extern int anim_state[4];
-extern int far anim_data[];
+extern i16 FAR anim_data[];
 extern char msg_trade[], fmt_trade_n[], fmt_trade_price[];
 extern char msg_search_date[], msg_search_body[], msg_search_ask0[], msg_search_ask1[];
-#define POS(o) (*(unsigned char **)(o)->val)
+/* An object's script position: the DS address of its next op. */
+#define POS(o) (*(u16 *)(o)->val)
 
 void room_call(int);
 void room_text(void);
@@ -209,12 +232,17 @@ char *room_event(int op, int a, int b)
     switch (op) {
     case 0:
         room_info = room_tbl + a * 6;
-        room_buf.state = link_state;
+        room_buf.state = DS_OFF(link_state);
+#ifdef PLAT_DOS
         room_buf.fn = site_handler;
+#else
+        room_buf.fn[0] = 0;
+        room_buf.fn[1] = PLAT_TRAP_SEG;
+#endif
         break;
     case 4:
         p = (char *)&room_buf + room_buf.offs[a];
-        return (char *)&room_buf + ((int *)p)[b];
+        return (char *)&room_buf + ((i16 *)p)[b];
     case 2:
         anim_tick();
     case 1:
@@ -239,10 +267,14 @@ char *room_event(int op, int a, int b)
 /* Call the room block's code at offset off. */
 void room_call(int off)
 {
-    void (far *fp)();
+#ifdef PLAT_DOS
+    void (FAR *fp)();
 
-    fp = (void (far *)())((char *)&room_buf + off);
+    fp = (void (FAR *)())((char *)&room_buf + off);
     (*fp)();
+#else
+    plat_run_code(DS_OFF(&room_buf) + off);
+#endif
 }
 
 /* The room's description: the long one the first time, then the short. */
@@ -278,10 +310,10 @@ void room_enter(void)
     for (iv = 3; iv >= 0; iv--) {
         if (slot_items[iv] != -1) {
         o = &room_objs[slot_items[iv]];
-        op = POS(o);
+        op = (unsigned char *)DS_PTR(POS(o));
         switch (*op) {
         case 0:
-            *(int *)o->val = (int)room_event(4, o->kind & 3, 0);
+            POS(o) = DS_OFF(room_event(4, o->kind & 3, 0));
             break;
         case 1:
             obj_say(op[1], 0, o->x, o->y);
@@ -293,22 +325,22 @@ void room_enter(void)
             POS(o) += 2;
             break;
         case 3:
-            *(int *)o->val = (int)room_event(4, o->kind & 3, op[1]);
+            POS(o) = DS_OFF(room_event(4, o->kind & 3, op[1]));
             break;
         case 4:
-            POS(o) = op + ((op[2] << 8) + op[1]) + 1;
+            POS(o) = DS_OFF(op + ((op[2] << 8) + op[1]) + 1);
             break;
         case 5:
         case 6:
         case 7:
         case 8:
-            *(int *)o->val = script_cmp(op);
+            POS(o) = DS_OFF(script_cmp(op));
             break;
         case 9:
         case 10:
         case 11:
         case 12:
-            *(int *)o->val = script_test(op);
+            POS(o) = DS_OFF(script_test(op));
             break;
         case 13: {
             int endh;   /* unused */
@@ -318,12 +350,12 @@ void room_enter(void)
             for (qn = (unsigned char *)link_buf, kd = op + 3; tolower(*qn) == tolower(*kd) && *kd; qn++, kd++)
                 ;
             if (*qn == *kd)
-                POS(o) = kd + 3;
+                POS(o) = DS_OFF(kd + 3);
             else {
                 while (*kd)
                     kd++;
                 kd++;
-                POS(o) = kd + ((kd[1] << 8) + kd[0]);
+                POS(o) = DS_OFF(kd + ((kd[1] << 8) + kd[0]));
             }
             break;
         }
@@ -334,11 +366,11 @@ void room_enter(void)
             break;
         case 17:
             walk_locked++;
-            (*(int *)o->val)++;
+            POS(o)++;
             break;
         case 18:
             walk_locked = 0;
-            (*(int *)o->val)++;
+            POS(o)++;
             break;
         case 19: {
             unsigned char *t;
@@ -350,19 +382,23 @@ void room_enter(void)
             break;
         }
         case 22: {
-            char far *cp;
+#ifdef PLAT_DOS
+            char FAR *cp;
 
-            cp = (char far *)&room_buf;
+            cp = (char FAR *)&room_buf;
             cp += (op[2] << 8) + op[1];
-            (*(void (far *)())cp)();
+            (*(void (FAR *)())cp)();
+#else
+            plat_run_code(DS_OFF(&room_buf) + (op[2] << 8) + op[1]);
+#endif
             POS(o) += 3;
             break;
         }
         case 14:
         case 15: {
-            int *v;
+            i16 *v;
 
-            v = (int *)(link_state + ((op[2] << 8) + op[1]));
+            v = (i16 *)(link_state + ((op[2] << 8) + op[1]));
             *v = (op[4] << 8) + op[3];
             POS(o) += 5;
             break;
@@ -372,16 +408,16 @@ void room_enter(void)
             POS(o) += 5;
             break;
         case 21: {
-            int *v;
+            i16 *v;
 
-            v = (int *)(link_state + ((op[2] << 8) + op[1]));
+            v = (i16 *)(link_state + ((op[2] << 8) + op[1]));
             *v += (op[4] << 8) + op[3];
             POS(o) += 5;
             break;
         }
         case 23:
             enter_cmd(0);
-            (*(int *)o->val)++;
+            POS(o)++;
             break;
         case 24: {
             int *pt;
@@ -393,7 +429,7 @@ void room_enter(void)
             break;
         }
         case 25:
-            (*(int *)o->val)++;
+            POS(o)++;
             break;
         default:
             printf(msg_bad_script);
@@ -474,7 +510,7 @@ int enter_cmd(int esc_ok)
 #define SITE_STR(n) nth_string(cur_site->lines + script_base, n)
 
 /* Commands a site's script can ask the game to carry out. */
-void far site_handler(int cmd, unsigned a, int b, int c, int d)
+void FAR site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     switch (cmd) {
     case 0:
@@ -493,7 +529,7 @@ void far site_handler(int cmd, unsigned a, int b, int c, int d)
         ((void (*)())obj_say)(a, b);
         break;
     case 5:
-        site_result = find_word((char *)a, b);
+        site_result = find_word(DS_PTR(a), b);
         break;
     case 6:
         script_line(a, 1, 15, 1);
@@ -535,7 +571,7 @@ void far site_handler(int cmd, unsigned a, int b, int c, int d)
         delay(20);
         break;
     case 15:
-        if (search_text((char *)a, (char *)b, c))
+        if (search_text(DS_PTR(a), DS_PTR(b), c))
             msg_flag2 = clock_day + 1;
         break;
     case 16:
@@ -610,12 +646,12 @@ void far site_handler(int cmd, unsigned a, int b, int c, int d)
     }
     case 28: {
         int top, i, j;
-        int *pp;
+        i16 *pp;
 
         clear_regions();
         add_key_region(14, 15, 4, 10, 0x78);
         add_key_region(19, 15, 4, 11, 0x6d);
-        pp = (int *)(b + script_base);
+        pp = (i16 *)(b + script_base);
         top = 0;
         for (;;) {
             for (i = 6; i != a; i++)
@@ -1098,13 +1134,13 @@ void show_res_text(int n, int res)
     char *ps;
     char name[16];
 
-    far_memcpy(text_save, (char far *)text_lines, 2000);
+    far_memcpy(text_save, (char FAR *)text_lines, 2000);
     sprintf(name, fmt_res_name, res);
-    load_resource(name, (char far *)text_lines);
+    load_resource(name, (char FAR *)text_lines);
     ps = nth_string(text_lines, n);
     win_print_at(ps, 0, 15);
     wait_release();
-    far_memcpy((char far *)text_lines, text_save, 2000);
+    far_memcpy((char FAR *)text_lines, text_save, 2000);
 }
 
 void list_header_a(int a, int b)
@@ -1198,7 +1234,7 @@ char *next_thing(int which)
 void anim_start(int n)
 {
     int i;
-    int far *fp;
+    i16 FAR *fp;
     struct anim *a;
 
     if (n == -1) {
@@ -1211,11 +1247,15 @@ void anim_start(int n)
     anim_count = *fp++;
     for (i = 0, a = anims; i != anim_count; i++, a++) {
         a->n = fp[1];
-        a->data = (struct frame far *)(fp + 2);
+        a->data = (struct frame FAR *)(fp + 2);
         a->end = a->data + a->n;
         a->wait = a->data->delay;
         a->t = 0;
-        (char far *)fp += *fp + 2;
+#ifdef PLAT_DOS
+        (char FAR *)fp += *fp + 2;     /* MSC 5: a cast as an lvalue */
+#else
+        fp = (i16 FAR *)((char FAR *)fp + *fp + 2);
+#endif
     }
     anim_delay = 8;
 }
@@ -1243,7 +1283,7 @@ void anim_tick(void)
         if ((m = anim_state[i] & 0xc000) == 0xc000)
             continue;
         if (a->wait-- <= 0) {
-            anim_draw((char far *)a->end + a->data[a->t].ofs);
+            anim_draw((char FAR *)a->end + a->data[a->t].ofs);
             if (++a->t == a->n) {
                 a->t = 0;
                 if (m == 0x8000)
@@ -1258,12 +1298,12 @@ void anim_tick(void)
 
 /* XOR one animation picture into the room picture and show it.  g holds
    x, y, width, height and then the packed picture. */
-void anim_draw(unsigned char far *g)
+void anim_draw(unsigned char FAR *g)
 {
-    unsigned char far *dst;
+    unsigned char FAR *dst;
     int colsi;
     int rows;
-    unsigned char far *src;
+    unsigned char FAR *src;
     int skip;
 
     unpack_pic(win_default_buf, g + 4, g[2] * g[3]);

@@ -85,8 +85,9 @@ Other releases will not match.
 
 ### How the build works
 
-1. `cl /c /Fa` compiles each `src/dos/*.c` file to an assembly listing, using
-   the switches named on the file's first line (`/* cflags: ... */`).
+1. `cl /c /Fa` compiles each `src/common/*.c` and `src/dos/*.c` file to an
+   assembly listing, using the switches named on the file's first line
+   (`/* cflags: ... */`).
    Optimisation differs from file to file, as it did in the original build.
 2. `tools/scripts/gen_blob_asm.py` joins the listings, the hand-written
    `src/dos/*.asm` files and the content into one MASM module,
@@ -103,7 +104,9 @@ Other releases will not match.
 
 ```
 src/layout.json        segments of the program, as the original linker laid them out
-src/dos/*.c            the game's C sources
+src/common/*.c         the game's C sources, written to be portable (see below)
+src/common/port.h      FAR and PLAT_DOS; platform.h: what a port must provide
+src/dos/*.c            C that only the DOS version has (the setup screen)
 src/dos/*.asm          hand-written assembly and the program's data
                        (data.asm, strings.asm, entries.asm, fardata.asm, ...)
 src/dos/symbols.txt    every function and variable at its original address
@@ -112,14 +115,68 @@ src/dos/content/       game content exported from your copy (not in git)
 tools/build_dos.sh     the build
 tools/extract_dos.sh   unpacks NEURO.EXE and the resources in the DAT files to work/dos
 tools/asmcheck.sh      assembles one .asm file and compares it with the original
+tools/check_portable.sh  compiles src/common for a non-DOS target (host cc, syntax only)
 tools/scripts/         the build's helpers, plus tools used during decompilation
                        (objcmp.py, dis2masm.py, libscan.py, ...)
 orig/                  your game files (not in git)
 work/                  everything generated (not in git)
 ```
 
+## Portable code
+
+The game's C lives in `src/common` and is written so that it can also be
+compiled for other platforms, while the DOS build stays byte-identical:
+
+- `port.h` sets `PLAT_DOS` when the compiler is Microsoft C (which predefines
+  `MSDOS`). It defines `FAR` as `far` there and as nothing elsewhere, so far
+  pointers become ordinary pointers on flat-memory systems.
+- DOS-only code is in `#ifdef PLAT_DOS` blocks: BIOS keyboard and disk
+  calls, DOS file handles, and loading the video driver at a segment
+  boundary. The `#else` side calls the small interface in
+  `src/common/platform.h`. The same applies where MSC 5.0 accepted
+  something standard C does not (a cast as an lvalue, unprototyped
+  declarations whose absence of a prototype shapes the code MSC produces).
+- Microsoft C library functions other libraries lack (`stricmp`, `strcmpi`,
+  `strupr`) are mapped by `port.h` to standard-C versions in
+  `src/common/compat.c`, which is empty on DOS.
+- `tools/check_portable.sh` compiles the non-DOS side with the host C
+  compiler, checking syntax and types only.
+
+- `port.h` also gives DOS-sized integers (`i16`, `u16`, `i32`) for
+  everything that reads game bytes, and `DOS_LAYOUT_BEGIN`/`END`, which
+  give structures that overlay game data MSC's 2-byte packing on other
+  compilers.
+- Room blocks and site scripts hold 16-bit addresses in the DOS data
+  segment, and save games keep some of them. On a port, that data lives
+  in one 64 KB array, `ds_arena`, with each variable at its DOS offset
+  (pointer variables and pointer tables stay native).
+  `DS_PTR(off)` and `DS_OFF(p)` convert between such addresses and
+  pointers; on DOS they are plain casts.
+- Room blocks and site scripts also contain small pieces of 8086 machine
+  code, which call the game back. A port runs them with an 8086
+  interpreter (`plat_run_code` in `platform.h`), so the game data is used
+  unchanged.
+
+There is no port yet. A port would provide the `platform.h` functions,
+including the interpreter, plus everything that is assembly on DOS
+(`src/dos/*.asm`: drawing, the resource unpacker, sound, timers, mouse and
+file access) and `setup_screen`. It also needs to place `ds_arena`'s
+variables at their offsets, build its own versions of the data tables that
+hold pointers (such as the walk animations), and it targets little-endian
+hosts that allow unaligned access.
+
+A port keeps save games in its own files and layout (`plat_save_open`):
+the window and panel records in a save hold native pointers, so saves do
+not move between DOS and a port. The DOS game keeps them inside
+`NEURO1.DAT`.
+
+Still open: other `int` variables may assume 16 bits where they hold game
+data.
+
 ## Status
 
+- **Portable base:** the game's C is in `src/common` and compiles for
+  non-DOS targets; no port exists yet.
 - **DOS:** complete. All of the program's code and data are rebuilt from
   source, and the output matches the original exactly. Ongoing work is
   readability: better names, and the structure of the remaining content

@@ -1,4 +1,5 @@
 /* cflags: /Zi */
+#include "port.h"
 /* Text message windows: CS:338E-34AE.
  * One original source file: nop pads mark both ends.
  * Names are provisional, chosen from how the values are used. */
@@ -20,8 +21,8 @@ extern int delay_done(void);
 extern void pad_line(char *, int);
 extern void open_window(int, int);
 extern void draw_lines();
-extern void far wrap_start(char *, char *, int);
-extern int far wrap_next(void);
+extern void FAR wrap_start(char *, char *, int);
+extern int FAR wrap_next(void);
 
 void text_window(char *text, int style);
 
