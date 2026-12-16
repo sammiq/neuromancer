@@ -205,8 +205,11 @@ for each key), and the mouse as the DOS mouse driver's, in the game's
 320x200 coordinates whatever the window's size. A new game starts and
 runs its rooms: the room scripts and the rooms' 8086 code run, so walking
 about, people talking, moving between rooms and using items work
-(`src/common/items.c` is the C version of `src/dos/items.asm`). Sound and
-the other routines that are assembly on DOS are stubs
+(`src/common/items.c` is the C version of `src/dos/items.asm`). Sound is
+the PC speaker music driver in C (`src/common/sound.c`, from
+`src/dos/sound.asm`), run on its own data in your image and played as a
+square wave through SDL (`src/sdl3/audio.c`); Ctrl-S turns it off and on,
+as on DOS. The other routines that are assembly on DOS are stubs
 (`src/sdl3/stubs.c`) that report the first call to each.
 
 For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
@@ -220,13 +223,20 @@ For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
   For example
   `NEURO_EVENTS="1500:at:60,163;1900:click;3000:shot:menu.bmp;3100:quit"`.
 - `NEURO_WINDOW=WxH` sets the window's starting size.
+- `NEURO_WAV=sound.wav` records what is played; `SDL_AUDIO_DRIVER=dummy`
+  needs no sound device.
+
+`tools/test_sound.sh` checks the music driver against the DOS driver's own
+code, run in the 8086 interpreter from your unpacked `NEURO.EXE`: every
+song, tick by tick.
 
 ## Status
 
 - **Portable base:** the game's C is in `src/common` and compiles for
   non-DOS targets.
 - **SDL3 port:** draws, takes mouse and keyboard input, runs rooms with
-  their scripts and 8086 code, and uses items; sound to come.
+  their scripts and 8086 code, uses items and plays sound; thorough
+  testing of the whole game to come.
 - **DOS:** complete. All of the program's code and data are rebuilt from
   source, and the output matches the original exactly. Ongoing work is
   readability: better names, and the structure of the remaining content

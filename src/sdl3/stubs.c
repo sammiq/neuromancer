@@ -30,9 +30,3 @@ void restore_int1b(void) { STUB(); }
 void hook_int24(void) { STUB(); }
 void unhook_int24(void) { STUB(); }
 void set_video_mode(int mode) { (void)mode; STUB(); }
-
-/* sound.asm */
-void sound_init(void) { STUB(); }
-void sound_play(int n) { (void)n; STUB(); }
-void sound_stop(void) { STUB(); }
-

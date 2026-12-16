@@ -22,6 +22,12 @@
 extern unsigned char dos_image[];
 extern void site_handler(int cmd, unsigned a, int b, int c, int d);
 
+#ifdef CPU_TEST_PORTS
+/* Tests only (tests/sound): in and out go to the test's own ports. */
+unsigned cpu_port_in(unsigned port, int word);
+void cpu_port_out(unsigned port, unsigned value, int word);
+#endif
+
 #define CF 0x0001
 #define PF 0x0004
 #define AF 0x0010
@@ -782,6 +788,21 @@ static void step(struct cpu *c)
         v = fetch8(c);
         c->ip += (u16)(signed char)v;
         return;
+#ifdef CPU_TEST_PORTS
+    case 0xe4: case 0xe5: case 0xec: case 0xed:         /* in */
+        w = op & 1;
+        v = op < 0xe8 ? fetch8(c) : c->r[DX];
+        if (w)
+            c->r[AX] = (u16)cpu_port_in(v, 1);
+        else
+            set_r8(c, 0, cpu_port_in(v, 0));
+        return;
+    case 0xe6: case 0xe7: case 0xee: case 0xef:         /* out */
+        w = op & 1;
+        v = op < 0xe8 ? fetch8(c) : c->r[DX];
+        cpu_port_out(v, w ? c->r[AX] : c->r[AX] & 0xff, w);
+        return;
+#endif
     case 0xf5: c->flags ^= CF; return;                  /* cmc */
     case 0xf8: set_flag(c, CF, 0); return;              /* clc */
     case 0xf9: set_flag(c, CF, 1); return;              /* stc */

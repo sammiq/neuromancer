@@ -41,6 +41,18 @@ unsigned plat_shift_state(void);
  * it changes. */
 void plat_show(int x, int y, int w, int h, const unsigned char *pix, int stride);
 
+/* Sound: the PC speaker.  sound.c is the DOS music driver; the platform
+ * calls its sound_tick SOUND_TICK_HZ times a second (the rate the DOS
+ * driver sets the timer to: 18.2 Hz times 13) and plays a square wave of
+ * 1193182 / div Hz while the gate it returns is 3, silence otherwise.
+ * plat_sound_lock/unlock keep sound_tick from running meanwhile. */
+#define SOUND_TICK_HZ (1193182.0 / 0x13b1)
+int sound_tick(unsigned *div);
+void plat_sound_open(void);
+void plat_sound_close(void);
+void plat_sound_lock(void);
+void plat_sound_unlock(void);
+
 /* Wait for the next frame of the display (VGA's, 70 a second), showing
  * what has changed meanwhile.  On DOS the game's animations went at the
  * speed of the PC; a port paces some of them with this (the text scroll,
