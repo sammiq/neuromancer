@@ -15,12 +15,17 @@
  * All of the 8086's integer instructions are here but the ones that need
  * hardware or DOS (in, out, int, hlt, wait, lock, esc) and the decimal
  * adjustments; meeting one of those, or more instructions than any of the
- * game's code runs, stops the game with a message. */
+ * game's code runs, stops the game with a message.  The exception is int
+ * 1Ah function 0, the BIOS clock, which two sites' scripts (DB18, DB30)
+ * poll to wait three seconds. */
 
 #ifndef PLAT_DOS
 
 extern unsigned char dos_image[];
 extern void site_handler(int cmd, unsigned a, int b, int c, int d);
+extern i16 site_result;
+extern i32 bios_ticks(void);
+extern void plat_wait_frame(void);
 
 #ifdef CPU_TEST_PORTS
 /* Tests only (tests/sound): in and out go to the test's own ports. */
@@ -58,6 +63,9 @@ struct cpu {
     /* its ModRM byte, decoded */
     int mod, reg, rm;
     u16 ea_seg, ea_off;
+    /* int 1Ah in this run: the tick count it last gave */
+    int have_ticks;
+    u32 ticks;
 };
 
 static unsigned mem_size(void)
@@ -378,9 +386,17 @@ static void far_call(struct cpu *c, u16 seg, u16 off)
     if (seg == CPU_TRAP_SEG) {
         u16 sp = c->r[SP], s = c->sr[SS];
 
-        site_handler((i16)rd16(c, s, sp), rd16(c, s, (u16)(sp + 2)),
+        int cmd = (i16)rd16(c, s, sp);
+
+        site_handler(cmd, rd16(c, s, (u16)(sp + 2)),
                      (i16)rd16(c, s, (u16)(sp + 4)), (i16)rd16(c, s, (u16)(sp + 6)),
                      (i16)rd16(c, s, (u16)(sp + 8)));
+        /* On DOS these commands end by storing site_result from AX, and
+           site_handler returns with it still there; room code uses it. */
+        switch (cmd) {
+        case 1: case 2: case 5: case 8: case 9: case 10: case 11:
+            c->r[AX] = (u16)site_result;
+        }
         return;
     }
     push(c, c->sr[CS]);
@@ -750,6 +766,27 @@ static void step(struct cpu *c)
         c->ip = (u16)pop(c);
         c->sr[CS] = (u16)pop(c);
         return;
+    case 0xcd:                                          /* int */
+        if (fetch8(c) == 0x1a && (c->r[AX] >> 8) == 0) {
+            u32 t;
+
+            /* The BIOS clock: CX:DX ticks, AL 0 (no midnight).  The code
+               polls it until DX equals a count it worked out, as on a PC,
+               where it goes up one at a time: so within one run it goes
+               up by at most one a call, and each call waits for the next
+               frame (under a tick) rather than spinning. */
+            plat_wait_frame();
+            t = (u32)bios_ticks();
+            if (c->have_ticks && t > c->ticks + 1)
+                t = c->ticks + 1;
+            c->have_ticks = 1;
+            c->ticks = t;
+            c->r[CX] = (u16)(t >> 16);
+            c->r[DX] = (u16)t;
+            set_r8(c, 0, 0);
+            return;
+        }
+        break;
     case 0xd0: case 0xd1: case 0xd2: case 0xd3:         /* shifts */
         w = op & 1;
         modrm(c);

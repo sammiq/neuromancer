@@ -25,6 +25,9 @@ int compat_printf(const char *fmt, ...)
     return n;
 }
 
+short site_result;
+int bios_ticks(void) { return 0; }
+void plat_wait_frame(void) {}
 void site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     (void)cmd; (void)a; (void)b; (void)c; (void)d;

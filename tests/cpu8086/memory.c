@@ -20,10 +20,15 @@ int compat_printf(const char *fmt, ...)
 
 static int handler_calls;
 static int h_args[5];
+short site_result;
+static int ticks, frames;
+int bios_ticks(void) { return ticks; }
+void plat_wait_frame(void) { frames++; }
 void site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     handler_calls++;
     h_args[0] = cmd; h_args[1] = (int)a; h_args[2] = b; h_args[3] = c; h_args[4] = d;
+    site_result = (short)(0x4321 + cmd);
 }
 
 void cpu_run(unsigned short off);
@@ -220,6 +225,49 @@ static void test_flow(void)
           && h_args[3] == 0x4440 && h_args[4] == 0x5550,
           "trap args %x %x %x %x %x", h_args[0], h_args[1], h_args[2], h_args[3], h_args[4]);
     CHECK(rd16(0x24) == 0xd400 - 4, "sp after trap: %04x", rd16(0x24));
+
+    /* commands that set site_result return it in AX (as on DOS); others
+       leave AX alone */
+    {
+        static const int cmds[2] = { 2, 3 };
+        int k;
+
+        for (k = 0; k < 2; k++) {
+            begin();
+            emit(3, 0xe8, 0x01, 0x00); emit(1, 0x90); emit(1, 0x5b);
+            emit(4, 0x81, 0xeb, 0x03, 0x01);
+            set_reg(0, cmds[k]); emit(1, 0x50);             /* push ax */
+            emit(4, 0xff, 0x9f, 0x40, 0x00);                /* call far [bx+40] */
+            store_reg(0, 0x22);                             /* ax on return */
+            emit(3, 0x83, 0xc4, 0x02);                      /* add sp, 2 */
+            ds_base[0x40] = 0; ds_base[0x41] = 0; ds_base[0x42] = 0xff; ds_base[0x43] = 0xff;
+            finish();
+            CHECK(rd16(0x22) == (k == 0 ? 0x4321 + 2 : cmds[k]), "trap %d: ax %04x after",
+                  cmds[k], rd16(0x22));
+        }
+    }
+
+    /* int 1Ah function 0: the BIOS clock in CX:DX, waiting a frame each
+       call, and going up by at most one a call within a run */
+    begin();
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    store_reg(1, 0x20); store_reg(2, 0x22);
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    store_reg(2, 0x24);
+    ticks = 0x12345; frames = 0;
+    finish();
+    CHECK(rd16(0x20) == 1 && rd16(0x22) == 0x2345, "int 1Ah: %04x:%04x", rd16(0x20), rd16(0x22));
+    CHECK(rd16(0x24) == 0x2345, "int 1Ah again: %04x", rd16(0x24));
+    CHECK(frames == 2, "int 1Ah: %d frames waited", frames);
+    begin();
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    emit(1, 0x52);                                      /* push dx */
+    ticks += 50;
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    emit(1, 0x5b);                                      /* pop bx */
+    store_reg(2, 0x22);
+    finish();
+    CHECK(rd16(0x22) == 0x2345 + 50, "int 1Ah, new run: %04x", rd16(0x22));
 
     /* far call to code in the arena and retf imm */
     begin();
