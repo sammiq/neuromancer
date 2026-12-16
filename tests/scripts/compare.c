@@ -100,6 +100,16 @@ void delay(int ticks)
     delays += ticks;
 }
 
+/* the interpreter's BIOS clock (int 1Ah), which no C version uses */
+int bios_ticks(void)
+{
+    return 0;
+}
+
+void plat_wait_frame(void)
+{
+}
+
 /* ---- the trials ---- */
 
 static unsigned char *read_file(const char *path, long *len)

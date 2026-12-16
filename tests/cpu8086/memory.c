@@ -21,6 +21,9 @@ int compat_printf(const char *fmt, ...)
 static int handler_calls;
 static int h_args[5];
 short site_result;
+static int ticks, frames;
+int bios_ticks(void) { return ticks; }
+void plat_wait_frame(void) { frames++; }
 void site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     handler_calls++;
@@ -243,6 +246,28 @@ static void test_flow(void)
                   cmds[k], rd16(0x22));
         }
     }
+
+    /* int 1Ah function 0: the BIOS clock in CX:DX, waiting a frame each
+       call, and going up by at most one a call within a run */
+    begin();
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    store_reg(1, 0x20); store_reg(2, 0x22);
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    store_reg(2, 0x24);
+    ticks = 0x12345; frames = 0;
+    finish();
+    CHECK(rd16(0x20) == 1 && rd16(0x22) == 0x2345, "int 1Ah: %04x:%04x", rd16(0x20), rd16(0x22));
+    CHECK(rd16(0x24) == 0x2345, "int 1Ah again: %04x", rd16(0x24));
+    CHECK(frames == 2, "int 1Ah: %d frames waited", frames);
+    begin();
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    emit(1, 0x52);                                      /* push dx */
+    ticks += 50;
+    set_reg(0, 0); emit(2, 0xcd, 0x1a);
+    emit(1, 0x5b);                                      /* pop bx */
+    store_reg(2, 0x22);
+    finish();
+    CHECK(rd16(0x22) == 0x2345 + 50, "int 1Ah, new run: %04x", rd16(0x22));
 
     /* far call to code in the arena and retf imm */
     begin();
