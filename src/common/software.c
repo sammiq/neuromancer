@@ -186,7 +186,7 @@ extern int tolower(int);
 #endif
 extern int mouse_in_region(struct region *);
 extern void flash_first_region(void);
-extern void inv_use(void);
+extern int inv_use(void);
 void run_script(int);
 void script_line(int, int, int, int);
 void script_op4(unsigned char *);

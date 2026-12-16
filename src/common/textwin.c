@@ -24,6 +24,9 @@ extern void draw_lines();
 extern void FAR wrap_start(char *, char *, int);
 extern int FAR wrap_next(void);
 
+#ifndef PLAT_DOS
+extern void wait_buttons_up(void);
+#endif
 void text_window(char *text, int style);
 
 int message_key(char *text)
@@ -32,6 +35,9 @@ int message_key(char *text)
     while (poll_input())
         ;
     last_key = 0;
+#ifndef PLAT_DOS
+    wait_buttons_up();
+#endif
     update_mouse();
     while (!(mouse_buttons & 3) && !poll_input())
         update_mouse();

@@ -7,7 +7,6 @@
 #include "sdl3port.h"
 
 struct sprite;
-struct item;
 
 void port_stub(const char *name)
 {
@@ -37,7 +36,3 @@ void sound_init(void) { STUB(); }
 void sound_play(int n) { (void)n; STUB(); }
 void sound_stop(void) { STUB(); }
 
-/* items.asm: using items (game logic, in assembly on DOS) */
-int use_item(struct item *it) { (void)it; STUB(); return 0; }
-void inv_use(void) { STUB(); }
-void erase_soft(void) { STUB(); }

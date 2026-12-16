@@ -307,6 +307,21 @@ static void script_step(Uint64 now)
 
 /* Handle window events and show the screen if it changed; called whenever
  * the game polls the keyboard. */
+void plat_wait_frame(void)
+{
+    static Uint64 next;
+    Uint64 now = SDL_GetTicksNS();
+    const Uint64 frame = SDL_NS_PER_SECOND / 70;
+
+    if (next < now || next > now + frame)
+        next = now + frame;
+    while ((now = SDL_GetTicksNS()) < next) {
+        port_pump_events();
+        SDL_DelayNS(SDL_min(next - now, SDL_NS_PER_MS));
+    }
+    next += frame;
+}
+
 void port_pump_events(void)
 {
     static Uint64 last_present;

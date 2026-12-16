@@ -41,6 +41,12 @@ unsigned plat_shift_state(void);
  * it changes. */
 void plat_show(int x, int y, int w, int h, const unsigned char *pix, int stride);
 
+/* Wait for the next frame of the display (VGA's, 70 a second), showing
+ * what has changed meanwhile.  On DOS the game's animations went at the
+ * speed of the PC; a port paces some of them with this (the text scroll,
+ * whose pace also lets a click end before the next page waits for one). */
+void plat_wait_frame(void);
+
 /* An 8x8 font, 256 characters of 8 bytes, a row a byte, the leftmost pixel
  * in the top bit: on DOS the one in the PC's BIOS. */
 const unsigned char *plat_font8x8(void);

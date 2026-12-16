@@ -204,8 +204,9 @@ The keyboard works as the PC BIOS's did (scan code and ASCII
 for each key), and the mouse as the DOS mouse driver's, in the game's
 320x200 coordinates whatever the window's size. A new game starts and
 runs its rooms: the room scripts and the rooms' 8086 code run, so walking
-about, people talking and moving between rooms work. Sound, items and the
-other routines that are assembly on DOS are stubs
+about, people talking, moving between rooms and using items work
+(`src/common/items.c` is the C version of `src/dos/items.asm`). Sound and
+the other routines that are assembly on DOS are stubs
 (`src/sdl3/stubs.c`) that report the first call to each.
 
 For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
@@ -224,8 +225,8 @@ For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
 
 - **Portable base:** the game's C is in `src/common` and compiles for
   non-DOS targets.
-- **SDL3 port:** draws, takes mouse and keyboard input, and runs rooms
-  with their scripts and 8086 code; sound and items to come.
+- **SDL3 port:** draws, takes mouse and keyboard input, runs rooms with
+  their scripts and 8086 code, and uses items; sound to come.
 - **DOS:** complete. All of the program's code and data are rebuilt from
   source, and the output matches the original exactly. Ongoing work is
   readability: better names, and the structure of the remaining content

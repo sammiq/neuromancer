@@ -281,6 +281,7 @@ void scroll_up(struct sprite *s, int x0, int y0, int x1, int y1, int n)
                 pix + (y0 + y + n) * stride + x0 / 2, bytes);
     for (y = 0; y < n; y++)
         memset(pix + (y0 + rows + y) * stride + x0 / 2, 0xff, bytes);
+    plat_wait_frame();          /* a step of the text scroll, see platform.h */
 }
 
 /* Draw s at x, y (x even) in the 8x8 font into buf, stride bytes a row:

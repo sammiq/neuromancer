@@ -143,11 +143,27 @@ int wait_input(void)
     return k;
 }
 
+#ifndef PLAT_DOS
+/* Wait until no mouse button is held.  The game waits for a click by
+ * waiting for the button to be down; on DOS the drawing between two such
+ * waits took longer than a click lasts, but a port draws at once, and one
+ * click would answer several waits (pages of text, speech bubbles). */
+void wait_buttons_up(void)
+{
+    update_mouse();
+    while (mouse_buttons & 3)
+        update_mouse();
+}
+#endif
+
 void wait_release(void)
 {
     while (poll_input())
         ;
     last_key = 0;
+#ifndef PLAT_DOS
+    wait_buttons_up();
+#endif
     update_mouse();
     while (!(mouse_buttons & 1) && !poll_input())
         update_mouse();
