@@ -21,19 +21,23 @@ extern char *item_name();       /* no prototype: see above */
 #else
 extern char *item_name(char);
 #endif
+#ifdef PLAT_DOS
 extern int sprintf();
 extern char *memcpy(char *, char *, unsigned);
+#endif
 extern void add_key_region(int, int, int, int, int);
 void show_cash(void);
 void upgrade_regions(void);
-void show_upgrades(int *, int);
+void show_upgrades(i16 *, int);
 int upgrade_owned(int);
 void set_upgrade(int, int);
 char *nth_string(char *, int);
 int show_levels(unsigned char *, int, int);
+#ifdef PLAT_DOS
 extern char *strcpy(char *, char *);
+#endif
 
-extern long drain_timer;
+extern i32 drain_timer;
 extern char shop_title[];
 extern char shop_more[];
 extern char shop_exit[];
@@ -45,11 +49,11 @@ extern char buy_exit[];
 extern char sell_title[];
 extern char sell_more[];
 extern char sell_exit[];
-extern int upgrade_price0[20];
-extern int upgrade_price1[20];
-extern int upgrade_resale[20];
-extern int upgrade_value[20];
-extern int upgrade_total;
+extern i16 upgrade_price0[20];
+extern i16 upgrade_price1[20];
+extern i16 upgrade_resale[20];
+extern i16 upgrade_value[20];
+extern i16 upgrade_total;
 extern unsigned char upgrade_bits[];
 extern char upgrade_names[];
 extern char upgrade_fmt[];
@@ -80,7 +84,7 @@ int show_stock(unsigned char *, int, int);
 int shop(int tries, unsigned char *stock)
 {
     extern int add_item(int, int, char, int);
-    long pricek;
+    i32 pricek;
     i32 *ppo;
     int topl;
     int counte;
@@ -150,7 +154,7 @@ int show_stock(unsigned char *list, int top, int count)
 {
     extern char *item_name(char);
     unsigned char ida;
-    long pricej;
+    i32 pricej;
     int ie;
     char linee[40];
     int n;
@@ -180,7 +184,7 @@ int buy_upgrades(int kind)
 {
     int boughtb;
     int topi;
-    int *pricese;
+    i16 *pricese;
     int choice;
 
     boughtb = 0;
@@ -267,7 +271,7 @@ int sell_upgrades(void)
 }
 
 /* Show four upgrades from n with their prices; '-' marks one owned. */
-void show_upgrades(int *prices, int n)
+void show_upgrades(i16 *prices, int n)
 {
     int j;
     int i;
@@ -375,7 +379,7 @@ int buy_levels(unsigned char *stock)
             eg = list + (topi + choice) * 4;
             choice = *eg - 0x43;
             if (levels[choice] >= 0 && (unsigned char)levels[choice] < eg[1]
-                && *(u16 *)(eg + 2) < (unsigned long)drain_timer) {
+                && *(u16 *)(eg + 2) < (u32)drain_timer) {
                 drain_timer -= *(u16 *)(eg + 2);
                 levels[choice]++;
                 sound_event(11);

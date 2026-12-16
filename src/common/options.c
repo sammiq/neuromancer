@@ -16,12 +16,16 @@ extern int poll_input(void);
 extern int get_key_event(void);
 extern void load_resource(char *, void FAR *);
 extern char *nth_string(char *, int);
-long input_number();
+i32 input_number();
 extern void delay(int);
 extern void FAR sound_event(int);
+#ifdef PLAT_DOS
 extern int rand(void);
+#endif
 int pick_list(char *, int, int *);
+#ifdef PLAT_DOS
 extern char *strcat(char *, char *);
+#endif
 extern int list_entries(int *, int);
 void input_text(char *, int, int, int, int, int, int);
 extern void panel_putc(int, int, char);
@@ -29,16 +33,18 @@ extern void win_putc(int, int, int);
 extern int str_match(char *, char *);
 void far_strcpy(char FAR *, char FAR *);
 void far_memcpy(char FAR *, char FAR *, int);
+#ifdef PLAT_DOS
 extern int sprintf();
 extern char *strcpy(char *, char *);
 extern char *memset(char *, int, unsigned);
+#endif
 extern void update_mouse(void);
 extern void wait_release(void);
 char *FAR date_string(int);
 void bank_move(int);
 void bank_history(void);
 
-extern int last_key;
+extern i16 last_key;
 extern char text_lines[];
 extern char input_buf[];
 extern char options_title[];
@@ -82,7 +88,7 @@ extern char names_regions[2][12];
 extern char names_key1[];
 extern char names_key2[];
 extern char first_name[];
-extern int names_bonus;
+extern i16 names_bonus;
 extern unsigned char clock_event;
 DOS_LAYOUT_BEGIN
 struct entry {
@@ -104,9 +110,9 @@ struct region {
 };
 DOS_LAYOUT_END
 extern char bank_regions[4][12];
-extern long drain_timer;
-extern long bank_balance;
-extern unsigned bank_due;
+extern i32 drain_timer;
+extern i32 bank_balance;
+extern u16 bank_due;
 extern unsigned char clock_day;
 extern unsigned char bank_log_pos;
 DOS_LAYOUT_BEGIN
@@ -118,7 +124,7 @@ DOS_LAYOUT_END
 extern struct bank_entry bank_log[4];
 extern unsigned char check_shift[16];
 extern unsigned char check_row[16];
-extern int check_codes[];
+extern i16 check_codes[];
 extern char options_regions[5][12];
 
 void options_none(void);
@@ -176,7 +182,7 @@ void options_menu(void)
  * until the right one is given. */
 void check_code(void)
 {
-    long l;
+    i32 l;
     int k;
     int j;
     int i;
@@ -326,8 +332,8 @@ void bank_withdraw(void)
 /* Move money between cash and the account: dir 1 deposits, -1 withdraws. */
 void bank_move(int dir)
 {
-    long n;
-    long amt;
+    i32 n;
+    i32 amt;
 
     panel_set_cursor(8, 48);
     draw_lines(bank_ask, 1);
@@ -385,9 +391,9 @@ void bank_history(void)
 
 /* Read a number of up to len digits, shown with a '<' cursor.  -1 if
  * escape is pressed or nothing is typed. */
-long input_number(int len, int mode, int x, int y)
+i32 input_number(int len, int mode, int x, int y)
 {
-    long l;
+    i32 l;
     int key;
     int cnt;
     char *p;
@@ -519,7 +525,7 @@ void browse_others(void)
  * account. */
 void enter_names(void)
 {
-    long spare;
+    i32 spare;
     int key;
 
     panel_blank(1);

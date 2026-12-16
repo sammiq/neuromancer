@@ -19,6 +19,9 @@
 # Anything extracted or derived from the game: unpacked EXE, resources, text
 /work/
 
+# Port builds (CMakeLists.txt): the executable has the game's data built in
+/build/
+
 # The game's own content from NEURO.EXE (text, music, tables) as readable
 # source: needed to build, but copyrighted, so it stays local
 /src/dos/content/

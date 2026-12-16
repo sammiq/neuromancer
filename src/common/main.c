@@ -45,8 +45,12 @@ extern void options_menu(void);
 extern void software_menu(void);
 extern void open_text(int);
 extern void game_options(void);
+#ifdef PLAT_DOS
 extern char *strcpy(char *, char *);
+#endif
+#ifdef PLAT_DOS
 extern int setjmp(int *);
+#endif
 
 extern void init_tables(void);
 extern void load_file(char *, void FAR *);
@@ -60,10 +64,10 @@ extern void enter_cmd(int);
 extern int room_event();
 
 extern unsigned char xlat_tbl[];
-extern int mouse_present;
-extern int video_mode;
-extern int cyber_no_draw;
-extern int scroll_speed;
+extern i16 mouse_present;
+extern i16 video_mode;
+extern i16 cyber_no_draw;
+extern i16 scroll_speed;
 extern char *drv_names[];
 extern void (FAR *gfx_init)();
 extern char FAR *text_font;
@@ -74,12 +78,17 @@ extern struct sprite FAR full_screen;
 extern char FAR think_tail_left[];
 extern char frame_corner[];
 extern char alt_text[];
+#ifdef PLAT_DOS
 extern int restart_jb[];
 extern int cyber_jb[];
+#else
+#include <setjmp.h>
+extern jmp_buf restart_jb, cyber_jb;    /* native: the port's own */
+#endif
 extern char in_cyber;
 extern char cyber_direct;
 extern char text_sel;
-extern int walk_locked;
+extern i16 walk_locked;
 extern char cfg_name[];
 extern char res_cursor[];
 extern char res_screen[];
@@ -94,7 +103,7 @@ int main(int argc, char **argv)
 {
     int i;
     int k;
-    long drv;
+    i32 drv;
     char buf[20];
 
     for (i = 0x15ff; i >= 0; i--)
@@ -112,7 +121,7 @@ int main(int argc, char **argv)
 #ifdef PLAT_DOS
     /* the video driver goes at the next segment boundary in drv_blob:
      * entry at offset 0, font pointers at 3 and 6 */
-    drv = (long)(char FAR *)&drv_blob;
+    drv = (i32)(char FAR *)&drv_blob;
     drv = (drv + 0x10000L) & 0xffff0000L;
     load_file(drv_names[video_mode], (void FAR *)drv);
     gfx_init = (void (FAR *)())drv;

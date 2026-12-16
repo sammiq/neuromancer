@@ -14,7 +14,7 @@ extern void clear_regions(void);
 DOS_LAYOUT_BEGIN
 struct pt {i16 x, y;};
 DOS_LAYOUT_END
-extern int ice_2592;
+extern i16 ice_2592;
 extern char ice_hi[];
 extern char ice_lo[];
 extern char ice_left[];
@@ -23,13 +23,13 @@ extern void (*ice_fn[])();
 extern char ice_48c9;
 extern char ice_48cb;
 extern unsigned char ice_mask[];
-extern int ice_25b4;
-extern int ice_soft;
+extern i16 ice_25b4;
+extern i16 ice_soft;
 extern char ice_6_msg[];
 extern struct pt ice_path[];
 extern unsigned char soft_uses[];
 extern char ice_48ce;
-extern int ice_a640;
+extern i16 ice_a640;
 DOS_LAYOUT_BEGIN
 struct icept {i16 x, y, v;};
 DOS_LAYOUT_END
@@ -47,7 +47,9 @@ extern char *ice_tune;
 extern char *ice_note;
 extern char ice_lvls[];
 extern unsigned char FAR cyber_pix[];
+#ifdef PLAT_DOS
 extern void *memmove(void *, void *, unsigned);
+#endif
 void ice_bf63(void);
 #ifdef PLAT_DOS
 void ice_c07a();                /* no prototype: its callers widen */
@@ -75,7 +77,9 @@ struct region {
 DOS_LAYOUT_END
 extern void win_add_region(struct region);
 extern char *item_name(int);
+#ifdef PLAT_DOS
 extern int sprintf();
+#endif
 void copy_str(char *, char *);
 
 int list_software(void);
@@ -129,7 +133,9 @@ void ice_show(void);
 int ice_fight(void);
 void ice_b555(void);
 void ice_b3de(void);
+#ifdef PLAT_DOS
 extern int rand(void);
+#endif
 void ice_ba4c(void);
 void ice_bac8(void);
 void ice_bb5d(int, unsigned char);
@@ -170,10 +176,14 @@ int run_link(int);
 #ifdef PLAT_DOS
 extern char *strupr(char *);
 #endif
+#ifdef PLAT_DOS
 extern int strcmp(char *, char *);
+#endif
 extern int find_resource(char *);
 extern void win_set_clip(int, int, int, int);
+#ifdef PLAT_DOS
 extern int tolower(int);
+#endif
 extern int mouse_in_region(struct region *);
 extern void flash_first_region(void);
 extern void inv_use(void);
@@ -196,22 +206,28 @@ extern void go_room(int);
 unsigned char *script_op15(unsigned char *);
 int collect_records(char *, char *);
 char *record_name(char *);
+#ifdef PLAT_DOS
 extern char *strcpy(char *, char *);
+#endif
 extern char *FAR date_string(int);
+#ifdef PLAT_DOS
 extern void printf(char *);
+#endif
 extern void quit_game(void);
 void records_clear(void);
 int collect_msgs(unsigned char *, char *);
 int choose(int, int, void (*)(), void (*)(), int, int, int);
+#ifdef PLAT_DOS
 extern int toupper(int);
+#endif
 void msg_line();
 void msg_extra();
 extern void win_blank_line(int);
 extern char *nth_string(char *, int);
 extern void FAR site_handler();
 
-extern int no_tail;             /* also: no software of the kinds below */
-extern int soft_list[];
+extern i16 no_tail;             /* also: no software of the kinds below */
+extern i16 soft_list[];
 extern char levels[];
 extern char cur_soft;
 extern char cur_soft_level;
@@ -229,7 +245,7 @@ extern char thing_msg_index[];
 extern char *thing_msgs[];
 extern char thing_title[];
 extern char soft_wait_msg[];
-extern unsigned soft_power[];
+extern u16 soft_power[];
 extern char s3_title[];
 extern char s3_none[];
 extern char s3_done[];
@@ -247,7 +263,7 @@ extern char s7_title[];
 extern char s7_prompt[];
 extern char s7_ok[];
 extern char s7_unknown[];
-extern int have_text;
+extern i16 have_text;
 extern unsigned char text_num;
 extern char text_res_fmt[];
 extern char FAR text_buf[];
@@ -264,12 +280,12 @@ extern char s15_line4[];
 extern char s15_line5[];
 extern unsigned char last_item;
 extern char item_room[];
-extern int clock_stopped;
+extern i16 clock_stopped;
 extern char link_buf[];
 extern char link_names[];
 extern unsigned char link_need[];
-extern int link_sel;
-extern int link_mode;
+extern i16 link_sel;
+extern i16 link_mode;
 extern char link_title[];
 extern char link_prompt[];
 extern char link_unknown[];
@@ -292,19 +308,19 @@ extern struct site *cur_site;
 extern char link_res_fmt[];
 extern char text_lines[];
 extern char link_state[];
-extern int targets_top;
-extern int target_picked;
-extern int menu_lock;
+extern i16 targets_top;
+extern i16 target_picked;
+extern i16 menu_lock;
 extern unsigned char mouse_buttons;
-extern int busy;
+extern i16 busy;
 extern struct region screen_regions[];
 extern unsigned char *script_base;
-extern int script_branch;
-extern int script_stop;
+extern i16 script_branch;
+extern i16 script_stop;
 extern char script_more[];
 extern char script_end_title[];
 extern char script_end[];
-extern long drain_timer;
+extern i32 drain_timer;
 extern char item_names[];
 extern char drain_fmt[];
 extern char thing_fmt[];
@@ -313,8 +329,8 @@ extern char pw_bad1[];
 extern char pw_bad2[];
 extern char pw_msg[];
 extern char pw_ok[];
-extern int n_choices;
-extern int last_key;
+extern i16 n_choices;
+extern i16 last_key;
 extern char drain_fmt2[];
 extern char s8_wait[];
 extern char s8_none[];
@@ -323,13 +339,13 @@ extern char s8_ok[];
 extern char s8_blank[];
 extern char world_res[];
 extern unsigned char FAR room_geoms[];
-extern int FAR room_state[];
+extern i16 FAR room_state[];
 extern char *cur_op;
 extern char rec_tab0[];
 extern char rec_tab1[];
 extern char rec_tab2[];
 extern char rec_flag;
-extern int rec_state;
+extern i16 rec_state;
 extern char alt_text[];
 extern char rec_exit[];
 extern char rec_more[];
@@ -362,32 +378,32 @@ extern char msg_fmt2[];
 extern char msg_fmt3[];
 extern char num_fmt[];
 extern char pw_show_title[];
-extern int health;
-extern int player_dead;
+extern i16 health;
+extern i16 player_dead;
 extern char FAR cyber_images[];
 extern char FAR *cyber_gfx;
-extern int cyber_var1;
-extern unsigned cyber_var2;
+extern i16 cyber_var1;
+extern u16 cyber_var2;
 extern char in_cyber;
 extern char cyber_direct;
-extern int cyber_var3;
-extern int player_x;
-extern int player_y;
-extern int next_room;
+extern i16 cyber_var3;
+extern i16 player_x;
+extern i16 player_y;
+extern i16 next_room;
 extern unsigned char site_room[];
 extern char mouse_centre;
 extern unsigned char site_xpos[];
 extern unsigned char site_pos[];
-extern int pos_x[];
-extern int pos_y[];
-extern int cyber_x;
-extern int walk_dir;
-extern int cyber_steps;
-extern int cyber_var4;
+extern i16 pos_x[];
+extern i16 pos_y[];
+extern i16 cyber_x;
+extern i16 walk_dir;
+extern i16 cyber_steps;
+extern i16 cyber_var4;
 extern char cyber_auto;
 extern char cyber_hold;
-extern int dir_dx[];
-extern int dir_dy[];
+extern i16 dir_dx[];
+extern i16 dir_dy[];
 extern char pos_x_fmt[];
 extern char pos_y_fmt[];
 extern char zone_fmt[];
@@ -406,13 +422,13 @@ extern char cyber_res1[];
 extern char cyber_res2[];
 extern char cyber_res3[];
 extern char cyber_res4[];
-extern int cyber_no_draw;
-extern int grid_x;
-extern int grid_y;
+extern i16 cyber_no_draw;
+extern i16 grid_x;
+extern i16 grid_y;
 extern char cyber_map[][32];
-extern int site_pos_fb[];
-extern int site_pos_lr[];
-extern int site_w[];
+extern i16 site_pos_fb[];
+extern i16 site_pos_lr[];
+extern i16 site_w[];
 extern char FAR *site_sprites[];
 extern char site_res[];
 extern char ice_flag;
@@ -420,7 +436,7 @@ extern char ice_id;
 extern char ice_beaten[];
 extern char ice_var;
 extern char ice_count;
-extern int health_drain;
+extern i16 health_drain;
 extern char deck_has[];
 extern char ice_ask[];
 extern char ice_48cd;
@@ -432,7 +448,7 @@ extern char ice_48c8;
 extern char ice_pause;
 extern unsigned char ice_4bfc;
 extern char ice_state;
-extern int health_max;
+extern i16 health_max;
 extern char ice_area[];
 extern char ice_48d4;
 extern char ice_252b;
@@ -451,18 +467,18 @@ extern char ice_res3[];
 extern char ice_res4[];
 extern char ice_252a;
 extern char ice_2529;
-extern int ice_48bf;
+extern i16 ice_48bf;
 extern char ice_48d3;
 extern char ice_slots[];
 extern char ice_4a61[];
 extern char ice_252d;
-extern int cyber_flip;
+extern i16 cyber_flip;
 extern unsigned char ice_odds[];
 extern char ice_miss[];
 extern char ice_48c7;
 extern char ice_res5[];
-extern int ice_48bd;
-extern int ice_48c3;
+extern i16 ice_48bd;
+extern i16 ice_48c3;
 extern char ice_48eb;
 extern char FAR ice_win[];
 extern char ice_ask_t[];
@@ -910,7 +926,7 @@ void run_soft15(void)
 }
 
 /* Connect to a site by name, or go straight in when that is possible. */
-void connect(char *p)
+void link_connect(char *p)
 {
     int i;
     char *name;
@@ -984,7 +1000,7 @@ int can_connect(int n)
         load_resource(name, (void FAR *)text_lines);
         cur_site->state = DS_OFF(link_state);
 #ifdef PLAT_DOS
-        cur_site->handler = (long)site_handler;
+        cur_site->handler = (i32)site_handler;
 #else
         cur_site->handler = (i32)PLAT_TRAP_SEG << 16;
 #endif
@@ -1336,7 +1352,7 @@ void script_op8(unsigned char *op)
 void reset_world(void)
 {
     register int n;
-    int FAR *p;
+    i16 FAR *p;
 
     load_resource(world_res, (void FAR *)room_geoms);
     for (n = 0x2140, p = room_state; n != 0; n--)
@@ -2925,18 +2941,18 @@ void ice_bebd(void)
 /* Redraw the shield bar. */
 void ice_bf2c(void)
 {
-    long unused;
-    long l;
+    i32 unused;
+    i32 l;
 
-    l = (unsigned long)(0x7ff - cyber_var2) * 0x27 / 0x7ff;
+    l = (u32)(0x7ff - cyber_var2) * 0x27 / 0x7ff;
     ((void (*)())draw_vbar)(l);   /* unprototyped in the original's source */
 }
 
 /* Redraw the ICE's strength bar. */
 void ice_bf63(void)
 {
-    long maxd;
-    long cur;
+    i32 maxd;
+    i32 cur;
 
     maxd = ice_48c8 ? *(u16 FAR *)(cyber_gfx + 8) : *(u16 FAR *)(cyber_gfx + 5);
     cur = (unsigned)cyber_var1;

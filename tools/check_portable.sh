@@ -9,7 +9,10 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 cc=${CC:-cc}
 status=0
 for f in "$root"/src/common/*.c; do
-    "$cc" -fsyntax-only -std=gnu89 -w -I"$root/src/common" "$@" "$f" || status=1
+    # the game redeclares library functions K&R style (memcpy and so on),
+    # as MSC 5.0 allowed; any other warning fails the check
+    "$cc" -fsyntax-only -std=gnu89 -Werror -Wno-builtin-declaration-mismatch \
+        -Wno-unknown-warning-option -I"$root/src/common" "$@" "$f" || status=1
 done
 [ $status = 0 ] && echo "src/common: OK for a non-DOS target"
 exit $status

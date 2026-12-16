@@ -5,8 +5,8 @@
  * and the date.  Names are provisional. */
 
 extern char *wrap_src, *wrap_dst;
-extern int wrap_width, wrap_line;
-extern int text_mode, text_col, text_row;
+extern i16 wrap_width, wrap_line;
+extern i16 text_mode, text_col, text_row;
 extern char alt_text[];
 extern char clock_day;
 extern char *FAR date_string(int);

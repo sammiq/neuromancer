@@ -25,18 +25,18 @@ struct room_geom {
 };
 DOS_LAYOUT_END
 
-extern int last_key;
-extern int shift_state;
-extern int walk_dir;            /* 0 up, 1 right, 2 down, 3 left, -1 none */
-extern int cur_dir;
-extern int walk_step_no;
-extern int walk_enter;
-extern int walk_locked;
-extern int walk_pause;
-extern long walk_time;
+extern i16 last_key;
+extern i16 shift_state;
+extern i16 walk_dir;            /* 0 up, 1 right, 2 down, 3 left, -1 none */
+extern i16 cur_dir;
+extern i16 walk_step_no;
+extern i16 walk_enter;
+extern i16 walk_locked;
+extern i16 walk_pause;
+extern i32 walk_time;
 extern unsigned char *room_info;    /* [2..5]: room through each exit */
-extern int next_room;
-extern int player_x, player_y;
+extern i16 next_room;
+extern i16 player_x, player_y;
 extern unsigned char room_ymin, room_xmax, room_ymax, room_xmin;
 extern unsigned char exit_rects[4][4];
 extern struct room_geom FAR room_geoms[];
@@ -45,9 +45,9 @@ extern char FAR walk_images[];
  * they are referenced at their original addresses. */
 extern char walk_geom_res[], walk_anim_res[];
 extern struct walk_frame *walk_anim[4];
-extern int walk_frames[4];
+extern i16 walk_frames[4];
 
-extern long bios_ticks(void);
+extern i32 bios_ticks(void);
 extern void flush_cursor(void);
 extern void draw_sprite(int, int, int, struct sprite FAR *);
 extern void place_sprite(int, int, int, struct sprite FAR *, int);
@@ -142,7 +142,7 @@ again:
 
 void walk_step(void)
 {
-    long now;
+    i32 now;
     int mx;
     struct walk_frame *f;
     int dy;

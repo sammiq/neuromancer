@@ -6,13 +6,13 @@
  * frame.)  Names are provisional; text is the game's own, referred to by
  * address. */
 
-extern int res_handle;
+extern i16 res_handle;
 extern unsigned char nib_idx0[];
 extern char FAR win_default_buf[];
-extern int FAR room_state[];
+extern i16 FAR room_state[];
 extern i16 FAR anim_data[];
 extern char room_buf;
-extern int missing_files, cur_drive;
+extern i16 missing_files, cur_drive;
 extern char res_file1[], res_file2[];
 #ifdef PLAT_DOS
 extern unsigned _dos_open(char *, unsigned, int *);
@@ -25,12 +25,14 @@ extern void _dos_getdrive(unsigned *);
 #endif
 extern void hook_int24(void);
 
+#ifdef PLAT_DOS
 extern int sprintf();
 extern char *strstr(char *, char *);
+#endif
 extern int res_open(char *);
 extern int file_read(int, char FAR *, int);
 extern void FAR unpack_init(void);
-extern int FAR unpack_file(void FAR *, long);
+extern int FAR unpack_file(void FAR *, i32);
 #ifdef PLAT_DOS
 extern unsigned _dos_close(int);
 #endif
@@ -54,11 +56,11 @@ struct resource {
 };
 DOS_LAYOUT_END
 extern struct resource *cur_res;
-extern int res_error;
+extern i16 res_error;
 extern void carry_nibble(char FAR **);
 extern void far_memcpy(char FAR *, char FAR *, int);
 extern void file_write(int, void FAR *, unsigned);
-extern int paused;
+extern i16 paused;
 extern void open_win(int, int, int, int, int, char FAR *);
 extern void close_win(void);
 extern void win_print_new(char *, int, int);
@@ -72,27 +74,36 @@ void load_menu(void);
 void save_menu(void);
 extern void slot_save(int);
 extern void slot_load(int);
-extern int health_drain;
+extern i16 health_drain;
 struct obj;
 extern char room_objs[], item_names[], link_state[], save_end[];
 extern char visited[], save_area[], save_area_end[];
 extern char FAR text_head;
 extern char panel_flag;
-extern int mouse_present, no_tail;
+extern i16 mouse_present, no_tail;
 extern char mouse_centre;
 extern char FAR cursor_sprite[];
+#ifdef PLAT_DOS
 extern char restart_jb[], cyber_jb[];
-extern void file_skip(int, long);
+#else
+#include <setjmp.h>
+extern jmp_buf restart_jb, cyber_jb;    /* native: the port's own */
+#endif
+extern void file_skip(int, i32);
 extern void save_windows(int), load_windows(int);
 extern void save_panels(int), load_panels(int);
 extern void show_layer(int);
 extern void place_sprite();
+#ifdef PLAT_DOS
 extern void longjmp(char *, int);
+#endif
 extern void FAR sound_stop(void);
 extern void set_video_mode(int);
 extern void restore_int1b(void);
 extern void unhook_int24(void);
+#ifdef PLAT_DOS
 extern void exit(int);
+#endif
 extern char save_name[], load_name[], msg_save_err[];
 #ifdef PLAT_DOS
 struct diskinfo {
@@ -102,7 +113,9 @@ struct diskinfo {
 extern struct diskinfo disk_req;
 extern unsigned _bios_disk(unsigned, struct diskinfo *);
 #endif
+#ifdef PLAT_DOS
 extern int printf();
+#endif
 extern char FAR panel_buf[];
 extern char fmt_no_res[], fmt_path1[], fmt_path2[];
 extern char msg_disk0[], msg_disk1[], msg_disk2[], msg_disk3[];
@@ -159,9 +172,9 @@ void room_init(int n)
    any. */
 void room_pic(int n)
 {
-    int FAR *q;
+    i16 FAR *q;
     char name[10];
-    long pad;           /* unused */
+    i32 pad;           /* unused */
     int cnt;
 
     if (n == 0x1b)
@@ -221,7 +234,7 @@ void load_anim(char *name, char FAR *dst)
 /* Read the whole of the resource name into dst. */
 void load_file(char *name, char FAR *dst)
 {
-    long doneg;
+    i32 doneg;
     register int n;
 
     doneg = 0;

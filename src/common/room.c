@@ -25,23 +25,25 @@ extern int room_event();        /* really returns a char *: see roomcode.c */
 #else
 extern char *room_event();
 #endif
+#ifdef PLAT_DOS
 extern void *memset(void *, int, unsigned);
+#endif
 
 extern char cur_room;
 extern char mouse_centre;
-extern int clock_stopped;
+extern i16 clock_stopped;
 extern char give_flag;
 extern char give_pending;
-extern int give_id;
-extern long give_amount;
-extern int walk_locked;
+extern i16 give_id;
+extern i32 give_amount;
+extern i16 walk_locked;
 extern char cur_soft;
-extern int last_key;
-extern int walk_dir;
-extern int cur_dir;
-extern int walk_pause;
-extern int next_room;
-extern int slot_items[4];
+extern i16 last_key;
+extern i16 walk_dir;
+extern i16 cur_dir;
+extern i16 walk_pause;
+extern i16 next_room;
+extern i16 slot_items[4];
 extern struct obj room_objs[];
 
 void go_room(int n)

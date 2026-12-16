@@ -30,11 +30,16 @@ struct panel {
     int stride;                 /* bytes per line of the panel's buffer */
 };
 
+#ifdef PLAT_DOS
 extern struct panel panel;              /* the open panel */
 extern struct panel panel_stack[3];     /* panels it covers, [0] last */
-extern int win_layer;
-extern int player_x;
-extern int no_tail;
+#else
+struct panel panel;                     /* native: they hold pointers */
+struct panel panel_stack[3];
+#endif
+extern i16 win_layer;
+extern i16 player_x;
+extern i16 no_tail;
 extern struct sprite FAR full_screen;
 extern struct sprite FAR win_default_buf;
 extern struct sprite FAR panel_buf;
@@ -54,20 +59,24 @@ void flash_region(struct region *, char FAR *);
 void room_click(void);
 extern void delay(int);
 extern void free_layer(int);
+#ifdef PLAT_DOS
 extern int toupper(int);
-extern int mouse_x;
-extern int player_y;
-extern int walk_dir;
-extern int shift_state;
-extern int mouse_present;
+#endif
+extern i16 mouse_x;
+extern i16 player_y;
+extern i16 walk_dir;
+extern i16 shift_state;
+extern i16 mouse_present;
 extern char FAR *text_font;     /* the font draw_text uses */
 extern char FAR *saved_font;
 extern char FAR *wide_font;
 extern struct sprite FAR cursor_sprite;
-extern int mouse_y;
+extern i16 mouse_y;
 extern char bad_window_msg[];
 extern struct region screen_regions[10];
+#ifdef PLAT_DOS
 extern int printf();
+#endif
 extern void quit_game(void);
 extern int inv_check(void);
 extern void draw_frame(int, int, int, int, char FAR *, unsigned);
@@ -82,7 +91,7 @@ void panel_show(void);
 extern void wait_release(void);
 extern int poll_input(void);
 extern void update_mouse(void);
-extern int scroll_speed;
+extern i16 scroll_speed;
 void pad_line(char *, int);
 extern void FAR wrap_start(char *, char *, int);
 extern int FAR wrap_next(void);

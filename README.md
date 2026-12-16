@@ -157,7 +157,7 @@ compiled for other platforms, while the DOS build stays byte-identical:
   interpreter (`plat_run_code` in `platform.h`), so the game data is used
   unchanged.
 
-There is no port yet. A port would provide the `platform.h` functions,
+A port provides the `platform.h` functions,
 including the interpreter, plus everything that is assembly on DOS
 (`src/dos/*.asm`: drawing, the resource unpacker, sound, timers, mouse and
 file access) and `setup_screen`. It also needs to place `ds_arena`'s
@@ -173,10 +173,35 @@ not move between DOS and a port. The DOS game keeps them inside
 Still open: other `int` variables may assume 16 bits where they hold game
 data.
 
+## SDL3 port (work in progress)
+
+`src/sdl3` is a port to Linux (and later other systems) using SDL3. It
+builds with CMake from `src/common` and the port's own files:
+
+```sh
+tools/extract_dos.sh                  # once: unpacks your NEURO.EXE into work/dos
+cmake -B build/sdl3 -G Ninja
+cmake --build build/sdl3
+build/sdl3/neuromancer orig/dos       # the folder with NEURO1.DAT and NEURO2.DAT
+```
+
+The game's data (its tables, text and starting variables) comes from your
+own `NEURO.EXE`: `tools/scripts/gen_port_data.py` turns the unpacked image
+into an array with every DOS variable at its DOS address. The code is left
+out. That data is built into the executable, which is therefore for your
+own use only; `build/` is never committed.
+
+So far the port gets through start-up to the first menu: it reads the
+data files and its configuration, and opens a window. Drawing, input and
+sound, and the other routines that are assembly on DOS, are stubs
+(`src/sdl3/stubs.c`) that report the first call to each.
+
 ## Status
 
 - **Portable base:** the game's C is in `src/common` and compiles for
-  non-DOS targets; no port exists yet.
+  non-DOS targets.
+- **SDL3 port:** starts up to the first menu; drawing, input and sound
+  to come.
 - **DOS:** complete. All of the program's code and data are rebuilt from
   source, and the output matches the original exactly. Ongoing work is
   readability: better names, and the structure of the remaining content

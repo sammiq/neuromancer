@@ -3,13 +3,13 @@
 /* Tick-based delays: CS:3A30-3A9E.
  * The ends of this original source file are not known yet. */
 
-extern long bios_ticks(void);
+extern i32 bios_ticks(void);
 
-extern long delay_end;
+extern i32 delay_end;
 
 void delay(int ticks)
 {
-    long end;
+    i32 end;
 
     end = bios_ticks() + ticks;
     while (bios_ticks() < end)

@@ -36,10 +36,14 @@ struct window {
     struct sprite FAR *buf;     /* header, then the window's pixels */
 };
 
+#ifdef PLAT_DOS
 extern struct window windows[4];        /* [0] is the top window */
-extern int win_layer;
-extern int win_lines;           /* lines printed since the window was cleared */
-extern int scroll_speed;
+#else
+struct window windows[4];               /* native: it holds pointers */
+#endif
+extern i16 win_layer;
+extern i16 win_lines;           /* lines printed since the window was cleared */
+extern i16 scroll_speed;
 extern struct sprite FAR win_default_buf;
 
 extern void place_sprite(int, int, int, struct sprite FAR *, int);
@@ -58,7 +62,9 @@ extern void show_rect(int, int, int, int, int);
 extern void show_rect_pic(int, int, int, int);
 extern void draw_text(int, int, char *, char FAR *, int);
 extern int is_text_char(int);
+#ifdef PLAT_DOS
 extern int toupper(int);
+#endif
 extern void delay(int);
 extern unsigned char mouse_buttons;
 extern int mouse_in_region(struct region *);

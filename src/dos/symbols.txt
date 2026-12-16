@@ -631,7 +631,7 @@ _s15_line2        DS:5DFC  BYTE
 _s15_line3        DS:5E08  BYTE
 _s15_line4        DS:5E16  BYTE
 _s15_line5        DS:5E28  BYTE
-_connect          CS:89AE  NEAR  0x1E5
+_link_connect     CS:89AE  NEAR  0x1E5
 _can_connect      CS:8B93  NEAR  0x5A
 _pick_target      CS:8BED  NEAR  0xD3
 _run_script       CS:8CC0  NEAR  0x23F

@@ -12,30 +12,30 @@
 #include <stdlib.h>
 
 extern unsigned char mouse_buttons;     /* bit 0 left, bit 1 right */
-extern int mouse_x, mouse_y;
-extern int mouse_present;
+extern i16 mouse_x, mouse_y;
+extern i16 mouse_present;
 extern char mouse_centre;
-extern int last_key;
-extern int sound_on;
-extern int shift_state;
-extern int paused;
-extern long last_tick;
-extern long clock_tick;
-extern int clock_minutes;
+extern i16 last_key;
+extern i16 sound_on;
+extern i16 shift_state;
+extern i16 paused;
+extern i32 last_tick;
+extern i32 clock_tick;
+extern i16 clock_minutes;
 extern char clock_hours;
 extern char clock_day;
 extern unsigned char clock_flag;
-extern int clock_counter;
+extern i16 clock_counter;
 extern char clock_event;
-extern int clock_stopped;
-extern int health;
-extern int health_max;
-extern int health_drain;
-extern long drain_timer;
-extern int player_dead;
-extern int busy;
+extern i16 clock_stopped;
+extern i16 health;
+extern i16 health_max;
+extern i16 health_drain;
+extern i32 drain_timer;
+extern i16 player_dead;
+extern i16 busy;
 
-extern long bios_ticks(void);
+extern i32 bios_ticks(void);
 extern int key_waiting(void);
 extern void poll_mouse(void);
 extern void draw_cursor(int, int, int, int, int);
@@ -79,7 +79,7 @@ int get_menu_event(void)
 
 int poll_input(void)
 {
-    long t;
+    i32 t;
     int unused1, unused2, unused3;  /* frame is 10 bytes; nothing uses these */
 
     if (!paused) {

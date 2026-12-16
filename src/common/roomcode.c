@@ -19,7 +19,9 @@ struct rbuf {
 };
 DOS_LAYOUT_END
 
+#ifdef PLAT_DOS
 extern void printf(char *);
+#endif
 extern unsigned char wait_release(void);
 extern void quit_game(void);
 extern void show_lines(char *);
@@ -33,9 +35,9 @@ extern void message_window(char *);
 extern int message_key(char *);
 extern void close_window(void);
 extern void type_line(char *, int, int, int);
-extern int player_x, player_y;
-extern int text_mode;       /* nonzero: the room asks for typed text */
-extern int text_col, text_row;
+extern i16 player_x, player_y;
+extern i16 text_mode;       /* nonzero: the room asks for typed text */
+extern i16 text_col, text_row;
 #ifdef PLAT_DOS
 extern int script_cmp(char *);          /* returns the next op's address */
 extern int script_test(char *);
@@ -46,24 +48,26 @@ extern unsigned char *script_test(unsigned char *);
 extern int add_item();
 extern int enter_cmd(int);
 extern void go_room(int);
+#ifdef PLAT_DOS
 extern int tolower(int);
+#endif
 
 extern struct rbuf room_buf;
 extern unsigned char *room_info;
 extern char link_state[];
 extern unsigned char room_tbl[];
 extern char room_slots[];
-extern int next_room;
+extern i16 next_room;
 extern unsigned char visited[];
 extern char msg_bad_op[];
 extern char msg_room_end[];
 extern char msg_bad_script[];
 extern char link_buf[];
-extern int walk_enter;
-extern int walk_locked;
+extern i16 walk_enter;
+extern i16 walk_locked;
 extern char give_flag;
-extern int slot_items[4];
-extern int say_tbl[];
+extern i16 slot_items[4];
+extern i16 say_tbl[];
 
 DOS_LAYOUT_BEGIN
 struct obj {            /* 7 bytes, unpadded */
@@ -97,10 +101,10 @@ extern char frame_line[];
 extern char levels[];
 extern char msg_flag2;
 extern unsigned char clock_day;
-extern long drain_timer;
-extern int n_choices;
-extern int site_result;
-extern long acct0, acct1, xfer_amount, xfer_total;
+extern i32 drain_timer;
+extern i16 n_choices;
+extern i16 site_result;
+extern i32 acct0, acct1, xfer_amount, xfer_total;
 extern char bonus_given;
 extern unsigned char tries, menu_pick, rank;
 extern char msg_level_try[], msg_level_ok[], msg_level_fail[];
@@ -133,37 +137,51 @@ extern int input_line(char *, int, int, int);
 #ifdef PLAT_DOS
 extern int strcmpi(char *, char *);
 #endif
+#ifdef PLAT_DOS
 extern int sprintf();
+#endif
 extern int is_number(char *);
-extern long atol(char *);
+#ifdef PLAT_DOS
+extern i32 atol(char *);
+#endif
 extern void clear_regions(void);
 extern void add_key_region(int, int, int, int, int);
 extern int wait_menu_event(int);
 extern char *nth_string(char *, int);
+#ifdef PLAT_DOS
 extern int rand(void);
+#endif
 extern void anim_set(int, int);
 extern void room_pic(int);
 extern char inv_list[];
+#ifdef PLAT_DOS
 extern char *memset(char *, int, unsigned);
+#endif
 extern void draw_lines();
 extern void update_mouse(void);
 extern int poll_input(void);
+#ifdef PLAT_DOS
 extern int strnicmp(char *, char *, int);
+#endif
 int is_text_char(int);
 extern char *FAR date_string(int);
 extern void input_text(char *, int, int, int, int, int, int);
 #ifdef PLAT_DOS
 extern char *strupr(char *);
 #endif
+#ifdef PLAT_DOS
 extern char *strstr(char *, char *);
+#endif
 extern char search_rank;
 extern unsigned char trade_stock[2], trade_held[2];
 extern unsigned char trade_price[2], trade_item[2];
-extern unsigned trade_total;
-extern int trade_flag, trade_paid;
+extern u16 trade_total;
+extern i16 trade_flag, trade_paid;
 extern char fmt_settle_total[], fmt_settle_paid[], fmt_settle_due[];
 extern void update_timers(void);
+#ifdef PLAT_DOS
 extern int atoi(char *);
+#endif
 extern char msg_flag1;
 extern char fmt_bank_cash[], fmt_bank_saved[];
 extern char text_lines[];
@@ -201,20 +219,24 @@ struct anim {           /* 14 bytes */
     int wait;
     int t;              /* current frame */
 };
-extern long anim_last;
+extern i32 anim_last;
 extern char FAR room_frame[];
 extern char FAR win_default_buf[];
 extern void unpack_pic(char FAR *, char FAR *, int);
-extern long bios_ticks(void);
+extern i32 bios_ticks(void);
 extern void show_rect_pic(int, int, int, int);
 void anim_draw(unsigned char FAR *);
-extern int video_mode;
+extern i16 video_mode;
 extern char xlat_tbl[];
 extern unsigned char nib_tbl0[], nib_tbl1[];
 extern unsigned char nib_idx0[], nib_idx1[];
+#ifdef PLAT_DOS
 extern struct anim anims[];
-extern int anim_count, anim_delay;
-extern int anim_state[4];
+#else
+struct anim anims[4];                   /* native: it holds pointers */
+#endif
+extern i16 anim_count, anim_delay;
+extern i16 anim_state[4];
 extern i16 FAR anim_data[];
 extern char msg_trade[], fmt_trade_n[], fmt_trade_price[];
 extern char msg_search_date[], msg_search_body[], msg_search_ask0[], msg_search_ask1[];
@@ -420,7 +442,7 @@ void room_enter(void)
             POS(o)++;
             break;
         case 24: {
-            int *pt;
+            i16 *pt;
 
             pt = say_tbl;
             obj_say(pt[op[1]], 0, o->x, o->y);
@@ -611,7 +633,7 @@ void FAR site_handler(int cmd, unsigned a, int b, int c, int d)
         win_print_new(frame_line, 13, 5);
         break;
     case 25: {
-        long have;
+        i32 have;
 
     again:
         if (input_line(frame_line, 0, 10, 8) == -1)
@@ -1068,7 +1090,7 @@ int is_number(char *s)
 /* Open an account with at least 1000 of the player's money. */
 void bank_open(void)
 {
-    long amt;
+    i32 amt;
 
     if (input_line(frame_line, 0, 5, 8) == -1)
         goto bad;
@@ -1100,7 +1122,7 @@ void bank_show(void)
 
 void acct_withdraw(void)
 {
-    long amt;
+    i32 amt;
 
     if (input_line(frame_line, 0, 6, 8) == -1)
         return;
@@ -1115,7 +1137,7 @@ void acct_withdraw(void)
 
 void acct_deposit(void)
 {
-    long amt;
+    i32 amt;
 
     if (input_line(frame_line, 0, 6, 8) == -1)
         return;

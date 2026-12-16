@@ -19,7 +19,7 @@ extern void cyber_setup(int);
 extern void go_room(int);
 extern void jack_in(void);
 
-extern int no_tail;
+extern i16 no_tail;
 extern struct sprite FAR full_screen;
 extern struct sprite FAR room_frame;
 extern char res_room_screen[];

@@ -7,10 +7,11 @@
  * FAR marks pointers and functions the DOS build keeps in other 64 KB
  * segments; elsewhere memory is flat and it means nothing.
  *
- * Microsoft C library functions that other libraries lack (stricmp,
- * strcmpi, strupr) are mapped to standard-C versions in compat.c.
+ * The C library: see below; compat.c has the DOS behaviour where it
+ * differs.
  *
- * i16, u16, i32: integers the size of DOS's int, unsigned and long.  Game
+ * i16, u16, i32, u32: integers the size of DOS's int, unsigned, long and
+ * unsigned long.  Game
  * data (the DAT files, scripts, tables, save games) is laid out with them,
  * so code that reads game bytes as numbers uses these, never int or long.
  *
@@ -48,6 +49,7 @@
 typedef int i16;
 typedef unsigned u16;
 typedef long i32;
+typedef unsigned long u32;
 
 #define DS_PTR(off) ((char *)(off))
 #define DS_OFF(p)   ((u16)(p))
@@ -60,6 +62,7 @@ typedef long i32;
 typedef short i16;
 typedef unsigned short u16;
 typedef int i32;
+typedef unsigned int u32;
 
 extern unsigned char ds_arena[];
 #define DS_PTR(off) ((char *)ds_arena + (u16)(off))
@@ -68,12 +71,37 @@ extern unsigned char ds_arena[];
 #define DOS_LAYOUT_BEGIN _Pragma("pack(push, 2)")
 #define DOS_LAYOUT_END   _Pragma("pack(pop)")
 
-/* Microsoft C library functions other C libraries lack: compat.c */
-#define stricmp compat_stricmp
-#define strcmpi compat_stricmp
-#define strupr  compat_strupr
+/* The C library.  The game declares what it uses itself, K&R style, as
+ * MSC 5.0 allowed; elsewhere those declarations are left out and the
+ * standard headers used.  Functions that behave differently, or that other
+ * C libraries lack, are mapped to compat.c: */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+
+#define stricmp  compat_stricmp     /* not standard C */
+#define strcmpi  compat_stricmp
+#define strnicmp compat_strnicmp
+#define strupr   compat_strupr
+#define getch    compat_getch       /* conio.h: keyboard */
+#define kbhit    compat_kbhit
+#define sprintf  compat_sprintf     /* %ld is 32 bits (i32) */
+#define printf   compat_printf
+#define rand     compat_rand        /* MSC's generator, 0-32767 */
+#define srand    compat_srand
 int compat_stricmp(const char *a, const char *b);
+int compat_strnicmp(const char *a, const char *b, int n);
 char *compat_strupr(char *s);
+int compat_getch(void);
+int compat_kbhit(void);
+int compat_sprintf(char *buf, const char *fmt, ...);
+int compat_printf(const char *fmt, ...);
+int compat_rand(void);
+void compat_srand(unsigned seed);
+
+/* The game's main() is game_main(): the port's own main() sets up first */
+#define main game_main
 
 #include "platform.h"
 #endif

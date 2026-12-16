@@ -22,7 +22,7 @@ DGROUP	GROUP	CONST, _BSS, _DATA
 	ASSUME  CS: _TEXT, DS: DGROUP, SS: DGROUP
 EXTRN	_close_window:NEAR
 EXTRN	_confirm:NEAR
-EXTRN	_connect:NEAR
+EXTRN	_link_connect:NEAR
 EXTRN	_cur_index:WORD
 EXTRN	_cur_item:BYTE
 EXTRN	_cyber_handlers:WORD
@@ -156,7 +156,7 @@ connect_link:
 	mov	BYTE PTR _in_cyber,2
 	push	si
 	inc	BYTE PTR _panel_flag
-	call	_connect
+	call	_link_connect
 	dec	BYTE PTR _panel_flag
 	pop	ax
 	mov	ax,1

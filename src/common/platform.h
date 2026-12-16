@@ -13,7 +13,7 @@
 /* Files.  Paths are as the game builds them, DOS style ("A:neuro1.dat"):
  * a port maps them to its own.  mode: 0 read, 2 read and write.  Returns
  * 0 on success and sets *handle, as DOS's _dos_open does. */
-int plat_open(char *path, int mode, int *handle);
+int plat_open(char *path, int mode, i16 *handle);
 void plat_close(int handle);
 
 /* Save games.  The DOS game keeps them inside NEURO1.DAT; a port keeps
@@ -21,7 +21,7 @@ void plat_close(int handle);
  * pointers), so they are not interchangeable with DOS ones.  Opens save
  * slot 0-3 for writing (write 1) or reading (write 0) and sets *handle
  * for file_read/file_write; returns 0 on success. */
-int plat_save_open(int slot, int write, int *handle);
+int plat_save_open(int slot, int write, i16 *handle);
 
 /* The drive the game started from, 1 for A:, as DOS reports it. */
 int plat_drive(void);

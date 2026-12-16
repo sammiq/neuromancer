@@ -29,26 +29,30 @@ extern void panel_reset_regions(void);
 extern void panel_add_region();
 extern int poll_input(void);
 extern int get_key_event(void);
+#ifdef PLAT_DOS
 extern char *strcpy(char *, char *);
+#endif
 
 int pick_item(int, int);
 int count_items(int);
-extern long input_number();
+extern i32 input_number();
 extern void wait_release(void);
+#ifdef PLAT_DOS
 extern int sprintf();
+#endif
 char *item_name(int);
 int confirm(void);
 void give_item(void);
 extern int use_item(struct item *);
 extern void erase_soft(void);
 
-extern int last_key;
-extern int next_room;
+extern i16 last_key;
+extern i16 next_room;
 extern char frame_line[];
 extern char cur_item;
 extern unsigned char last_item;
-extern int cur_index;
-extern int slot_items[4];
+extern i16 cur_index;
+extern i16 slot_items[4];
 extern struct item items[];
 extern char inv_actions[];
 extern char inv_give[];
@@ -57,7 +61,7 @@ extern char inv_operate[];
 extern char inv_discard[];
 extern char inv_sure[];
 extern char inv_exit_region[12];
-extern long drain_timer;
+extern i32 drain_timer;
 extern char pick_title0[];
 extern char pick_title1[];
 extern char pick_cash_fmt[];
@@ -82,8 +86,8 @@ extern char sure_regions[2][12];
 extern char give_cash_title[];
 extern char give_cash_fmt[];
 extern char give_title[];
-extern int give_id;
-extern long give_amount;
+extern i16 give_id;
+extern i32 give_amount;
 extern char give_pending;
 
 void inventory_menu(void)
@@ -388,7 +392,7 @@ int confirm(void)
 /* Offer the current item (or an amount of cash) to whoever is here. */
 void give_item(void)
 {
-    long amt;
+    i32 amt;
 
     if (cur_item == 0x7f) {
 again:

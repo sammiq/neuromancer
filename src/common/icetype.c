@@ -35,19 +35,23 @@ extern void win_print_new(char *, int, int);
 extern unsigned char wait_release(void);
 extern void open_win(int, int, int, int, int, char FAR *);
 extern void show_thing(int, int, int, int, int);
+#ifdef PLAT_DOS
 extern int rand(void);
+#endif
 extern void far_strcpy(char FAR *, char FAR *);
 extern void win_wipe(void);
 extern void clear_regions(void);
 extern void add_key_region(int, int, int, int, int);
 extern int wait_menu_event(int);
+#ifdef PLAT_DOS
 extern int sprintf(char *, const char *, ...);
 extern int strlen(char *);
 extern int tolower(int);
 extern int kbhit(void);
 extern int getch(void);
+#endif
 extern void panel_blank(int);
-extern long bios_ticks(void);
+extern i32 bios_ticks(void);
 extern void draw_text(int, int, char *, char FAR *, int);
 extern void show_rect_pic(int, int, int, int);
 extern char *FAR date_string(int);
@@ -67,10 +71,10 @@ extern char ice_48e8;
 extern char ice_48eb;
 extern char ice_48c6;
 extern char ice_48c7;
-extern int ice_48c3;
-extern int ice_48bd;
-extern int cyber_var1;
-extern int cyber_var3;
+extern i16 ice_48c3;
+extern i16 ice_48bd;
+extern i16 cyber_var1;
+extern i16 cyber_var3;
 extern char ice_res8[];
 extern char ice_res9[];
 extern struct sprite FAR panel_buf;
@@ -82,12 +86,12 @@ extern char ice_48cd;
 extern char ice_42dc;
 extern char ice_var;
 extern char cyber_auto;
-extern int cyber_var4;
+extern i16 cyber_var4;
 extern char ice_c633_m[];
 extern char ice_c6dd_m[];
 extern char frame_line[];
-extern int link_sel;
-extern int ice_6a06;
+extern i16 link_sel;
+extern i16 ice_6a06;
 extern char ice_25aa[];
 extern char ice_an_t[];
 extern char ice_an_f1[];
@@ -99,12 +103,12 @@ extern char ice_an_f4[];
 extern char ice_c9cf_m1[];
 extern char ice_c9cf_m2[];
 extern char cyber_hold;
-extern int menu_lock;
-extern unsigned cyber_var2;
+extern i16 menu_lock;
+extern u16 cyber_var2;
 extern char ice_252b;
 extern char ice_252d;
 extern char ice_4afb[];
-extern int ice_25b4;
+extern i16 ice_25b4;
 extern char FAR ice_win[];
 extern char ice_caf2_m1[];
 extern char ice_caf2_m2[];
@@ -114,12 +118,12 @@ DOS_LAYOUT_BEGIN
 struct site {char pad0; unsigned char branches;};
 DOS_LAYOUT_END
 extern struct site *cur_site;
-extern long status_tick;
-extern long drain_timer;
-extern int no_tail;
-extern int next_room;
-extern int health;
-extern int clock_minutes;
+extern i32 status_tick;
+extern i32 drain_timer;
+extern i16 no_tail;
+extern i16 next_room;
+extern i16 health;
+extern i16 clock_minutes;
 extern unsigned char clock_hours;
 extern unsigned char clock_day;
 extern unsigned char FAR cyber_pix[];
@@ -523,11 +527,17 @@ void ice_cc98(void)
     close_win();
 }
 
-/* Carry the low nibble of p[0] into p[1]. */
+/* Normalise the far pointer at p: carry the offset (p[0]) above its low
+ * nibble into the segment (p[1]), so the pointer can move nearly 64 KB on
+ * without wrapping.  Nothing to do where memory is flat. */
 void carry_nibble(unsigned *p)
 {
+#ifdef PLAT_DOS
     p[1] += p[0] >> 4;
     p[0] &= 0xf;
+#else
+    (void)p;
+#endif
 }
 
 /* Whether pat occurs in s, ignoring case. */

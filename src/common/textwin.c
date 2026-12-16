@@ -9,7 +9,7 @@
 #define LINE_LEN 38
 
 extern unsigned char mouse_buttons;
-extern int last_key;
+extern i16 last_key;
 extern char text_lines[][LINE_LEN + 1];
 
 extern int poll_input(void);
