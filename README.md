@@ -154,11 +154,16 @@ compiled for other platforms, while the DOS build stays byte-identical:
   pointers; on DOS they are plain casts.
 - Room blocks and site scripts also contain small pieces of 8086 machine
   code, which call the game back. A port runs them with an 8086
-  interpreter (`plat_run_code` in `platform.h`), so the game data is used
-  unchanged.
+  interpreter (`cpu_run`, in `src/common/cpu8086.c`), so the game data is used
+  unchanged: their far calls to the game go through an address whose
+  segment is `CPU_TRAP_SEG`, which the interpreter turns into a call of
+  `site_handler`. The room scripts' comparison ops, assembly on DOS, are C
+  for ports (`src/common/scriptops.c`).
+  `tools/test_cpu.sh` tests the interpreter (on an x86-64 Linux host, using
+  the host CPU as the reference): millions of random instructions, every
+  addressing mode, the string instructions, calls and the trap.
 
-A port provides the `platform.h` functions,
-including the interpreter, plus everything that is assembly on DOS
+A port provides the `platform.h` functions, plus everything that is assembly on DOS
 (`src/dos/*.asm`: drawing, the resource unpacker, sound, timers, mouse and
 file access) and `setup_screen`. It also needs to place `ds_arena`'s
 variables at their offsets, build its own versions of the data tables that
@@ -198,8 +203,9 @@ uses SDL's built-in 8x8 font, as the BIOS font of a PC is not available.
 The keyboard works as the PC BIOS's did (scan code and ASCII
 for each key), and the mouse as the DOS mouse driver's, in the game's
 320x200 coordinates whatever the window's size. A new game starts and
-shows its first room; the room scripts, which come next, are not ported
-yet. Sound and the other routines that are assembly on DOS are stubs
+runs its rooms: the room scripts and the rooms' 8086 code run, so walking
+about, people talking and moving between rooms work. Sound, items and the
+other routines that are assembly on DOS are stubs
 (`src/sdl3/stubs.c`) that report the first call to each.
 
 For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
@@ -218,8 +224,8 @@ For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
 
 - **Portable base:** the game's C is in `src/common` and compiles for
   non-DOS targets.
-- **SDL3 port:** draws, takes mouse and keyboard input, starts a new game
-  and shows the first room; room scripts and sound to come.
+- **SDL3 port:** draws, takes mouse and keyboard input, and runs rooms
+  with their scripts and 8086 code; sound and items to come.
 - **DOS:** complete. All of the program's code and data are rebuilt from
   source, and the output matches the original exactly. Ongoing work is
   readability: better names, and the structure of the remaining content

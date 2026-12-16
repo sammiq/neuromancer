@@ -100,6 +100,14 @@ int compat_printf(const char *fmt, ...);
 int compat_rand(void);
 void compat_srand(unsigned seed);
 
+/* Room blocks and site scripts carry 8086 code.  cpu_run (cpu8086.c) runs
+ * it with an 8086 interpreter, from DS offset off in ds_arena until its
+ * final far return.  The code calls the game back with a far call through
+ * the address the game stores in the block's header: CPU_TRAP_SEG:0000,
+ * which calls site_handler with the five words on the 8086 stack. */
+#define CPU_TRAP_SEG 0xFFFF
+void cpu_run(u16 off);
+
 /* The game's main() is game_main(): the port's own main() sets up first */
 #define main game_main
 

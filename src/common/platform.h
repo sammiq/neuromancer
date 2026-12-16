@@ -35,15 +35,6 @@ int plat_drive(void);
 unsigned plat_read_key(void);
 unsigned plat_shift_state(void);
 
-/* Room blocks and site scripts carry 8086 code.  plat_run_code runs it
- * from DS offset off in ds_arena (with an 8086 interpreter) until its
- * final far return.  The code calls the game back with a far call through
- * the address the game stores in the block's header: PLAT_TRAP_SEG:0000.
- * The port catches a far call to that segment and calls site_handler with
- * the five words on the 8086 stack as its arguments. */
-#define PLAT_TRAP_SEG 0xFFFF
-void plat_run_code(u16 off);
-
 /* The screen: show the w x h area at x, y of pix (stride bytes a row), one
  * byte a pixel, colours 0-15 (the standard 16 CGA/EGA/VGA colours).  The
  * game composes its screen itself (layers.c) and calls this for each area

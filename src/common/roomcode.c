@@ -12,7 +12,7 @@ struct rbuf {
 #ifdef PLAT_DOS
     void (FAR *fn)();   /* site_handler: the block's code calls it */
 #else
-    u16 fn[2];          /* PLAT_TRAP_SEG:0000, see platform.h */
+    u16 fn[2];          /* CPU_TRAP_SEG:0000, see port.h */
 #endif
     u16 state;          /* DS offset of link_state */
     i16 offs[1];
@@ -259,7 +259,7 @@ char *room_event(int op, int a, int b)
         room_buf.fn = site_handler;
 #else
         room_buf.fn[0] = 0;
-        room_buf.fn[1] = PLAT_TRAP_SEG;
+        room_buf.fn[1] = CPU_TRAP_SEG;
 #endif
         break;
     case 4:
@@ -295,7 +295,7 @@ void room_call(int off)
     fp = (void (FAR *)())((char *)&room_buf + off);
     (*fp)();
 #else
-    plat_run_code(DS_OFF(&room_buf) + off);
+    cpu_run(DS_OFF(&room_buf) + off);
 #endif
 }
 
@@ -411,7 +411,7 @@ void room_enter(void)
             cp += (op[2] << 8) + op[1];
             (*(void (FAR *)())cp)();
 #else
-            plat_run_code(DS_OFF(&room_buf) + (op[2] << 8) + op[1]);
+            cpu_run(DS_OFF(&room_buf) + (op[2] << 8) + op[1]);
 #endif
             POS(o) += 3;
             break;

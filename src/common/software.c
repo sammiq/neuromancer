@@ -1002,7 +1002,7 @@ int can_connect(int n)
 #ifdef PLAT_DOS
         cur_site->handler = (i32)site_handler;
 #else
-        cur_site->handler = (i32)PLAT_TRAP_SEG << 16;
+        cur_site->handler = (i32)CPU_TRAP_SEG << 16;
 #endif
         return 1;
     }
@@ -1083,7 +1083,7 @@ void run_script(int start)
                 fn += (pc[2] << 8) + pc[1];
                 (*(void (FAR *)())fn)();
 #else
-                plat_run_code(DS_OFF(script_base) + (pc[2] << 8) + pc[1]);
+                cpu_run(DS_OFF(script_base) + (pc[2] << 8) + pc[1]);
 #endif
                 pc += 3;
                 break;

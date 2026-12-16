@@ -32,26 +32,6 @@ void hook_int24(void) { STUB(); }
 void unhook_int24(void) { STUB(); }
 void set_video_mode(int mode) { (void)mode; STUB(); }
 
-/* lowlevel.asm: scripts */
-unsigned char *script_cmp(unsigned char *op)
-{
-    (void)op;
-    SDL_Log("stub: script_cmp: room scripts are not ported yet");
-    exit(1);
-}
-
-unsigned char *script_test(unsigned char *op)
-{
-    (void)op;
-    SDL_Log("stub: script_test: room scripts are not ported yet");
-    exit(1);
-}
-
-void plat_run_code(u16 off)
-{
-    SDL_Log("stub: plat_run_code(%04X): no 8086 interpreter yet", off);
-}
-
 /* sound.asm */
 void sound_init(void) { STUB(); }
 void sound_play(int n) { (void)n; STUB(); }
