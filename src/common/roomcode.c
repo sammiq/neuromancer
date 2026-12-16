@@ -295,7 +295,7 @@ void room_call(int off)
     fp = (void (FAR *)())((char *)&room_buf + off);
     (*fp)();
 #else
-    cpu_run(DS_OFF(&room_buf) + off);
+    script_call((unsigned char *)&room_buf, off);
 #endif
 }
 
@@ -411,7 +411,7 @@ void room_enter(void)
             cp += (op[2] << 8) + op[1];
             (*(void (FAR *)())cp)();
 #else
-            cpu_run(DS_OFF(&room_buf) + (op[2] << 8) + op[1]);
+            script_call((unsigned char *)&room_buf, (op[2] << 8) + op[1]);
 #endif
             POS(o) += 3;
             break;

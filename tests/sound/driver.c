@@ -33,6 +33,7 @@ int compat_printf(const char *fmt, ...)
     va_start(ap, fmt); n = vprintf(fmt, ap); va_end(ap);
     return n;
 }
+short site_result;
 void site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     (void)cmd; (void)a; (void)b; (void)c; (void)d;

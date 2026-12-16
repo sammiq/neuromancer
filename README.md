@@ -116,6 +116,7 @@ tools/build_dos.sh     the build
 tools/extract_dos.sh   unpacks NEURO.EXE and the resources in the DAT files to work/dos
 tools/asmcheck.sh      assembles one .asm file and compares it with the original
 tools/check_portable.sh  compiles src/common for a non-DOS target (host cc, syntax only)
+tools/test_*.sh        the ports' tests: interpreter, music driver, room and site code
 tools/scripts/         the build's helpers, plus tools used during decompilation
                        (objcmp.py, dis2masm.py, libscan.py, ...)
 orig/                  your game files (not in git)
@@ -153,15 +154,25 @@ compiled for other platforms, while the DOS build stays byte-identical:
   `DS_PTR(off)` and `DS_OFF(p)` convert between such addresses and
   pointers; on DOS they are plain casts.
 - Room blocks and site scripts also contain small pieces of 8086 machine
-  code, which call the game back. A port runs them with an 8086
-  interpreter (`cpu_run`, in `src/common/cpu8086.c`), so the game data is used
-  unchanged: their far calls to the game go through an address whose
-  segment is `CPU_TRAP_SEG`, which the interpreter turns into a call of
-  `site_handler`. The room scripts' comparison ops, assembly on DOS, are C
-  for ports (`src/common/scriptops.c`).
+  code, which call the game back. A port runs C versions of them
+  (`src/common/scripts.c`, through `script_call`): 143 routines, each
+  recognised by its offset in the block and a checksum of the bytes it
+  runs, so the game's own blocks are read as they are and no text or table
+  of theirs is copied. `tools/scripts/script_table.py` finds the routines in
+  your resources and prints that table. Code without a C version, as in
+  another release, runs in an 8086 interpreter (`cpu_run`, in
+  `src/common/cpu8086.c`): its far calls to the game go through an address
+  whose segment is `CPU_TRAP_SEG`, which the interpreter turns into a call
+  of `site_handler`. `NEURO_EMULATE_SCRIPTS=1` interprets all of it. The
+  room scripts' comparison ops, assembly on DOS, are C for ports
+  (`src/common/scriptops.c`).
   `tools/test_cpu.sh` tests the interpreter (on an x86-64 Linux host, using
   the host CPU as the reference): millions of random instructions, every
   addressing mode, the string instructions, calls and the trap.
+  `tools/test_scripts.sh` runs every C routine and the block's own code in
+  the interpreter from the same random states (2000 each) and compares the
+  whole data segment and every call to `site_handler`; it reads your
+  unpacked image and resources at run time.
 
 A port provides the `platform.h` functions, plus everything that is assembly on DOS
 (`src/dos/*.asm`: drawing, the resource unpacker, sound, timers, mouse and
@@ -203,7 +214,7 @@ uses SDL's built-in 8x8 font, as the BIOS font of a PC is not available.
 The keyboard works as the PC BIOS's did (scan code and ASCII
 for each key), and the mouse as the DOS mouse driver's, in the game's
 320x200 coordinates whatever the window's size. A new game starts and
-runs its rooms: the room scripts and the rooms' 8086 code run, so walking
+runs its rooms: the room scripts and the C versions of the rooms' code run, so walking
 about, people talking, moving between rooms and using items work
 (`src/common/items.c` is the C version of `src/dos/items.asm`). Sound is
 the PC speaker music driver in C (`src/common/sound.c`, from
@@ -225,6 +236,8 @@ For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
 - `NEURO_WINDOW=WxH` sets the window's starting size.
 - `NEURO_WAV=sound.wav` records what is played; `SDL_AUDIO_DRIVER=dummy`
   needs no sound device.
+- `NEURO_EMULATE_SCRIPTS=1` runs the room blocks' and site scripts' own
+  8086 code in the interpreter instead of its C versions, to compare.
 
 `tools/test_sound.sh` checks the music driver against the DOS driver's own
 code, run in the 8086 interpreter from your unpacked `NEURO.EXE`: every

@@ -107,6 +107,9 @@ void compat_srand(unsigned seed);
  * which calls site_handler with the five words on the 8086 stack. */
 #define CPU_TRAP_SEG 0xFFFF
 void cpu_run(u16 off);
+/* Run the code at offset off of the block at blk: its C version
+ * (scripts.c) when the block holds code that has one, else cpu_run. */
+void script_call(unsigned char *blk, u16 off);
 
 /* The game's main() is game_main(): the port's own main() sets up first */
 #define main game_main

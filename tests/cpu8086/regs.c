@@ -25,6 +25,7 @@ int compat_printf(const char *fmt, ...)
     return n;
 }
 
+short site_result;
 void site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     (void)cmd; (void)a; (void)b; (void)c; (void)d;

@@ -20,10 +20,12 @@ int compat_printf(const char *fmt, ...)
 
 static int handler_calls;
 static int h_args[5];
+short site_result;
 void site_handler(int cmd, unsigned a, int b, int c, int d)
 {
     handler_calls++;
     h_args[0] = cmd; h_args[1] = (int)a; h_args[2] = b; h_args[3] = c; h_args[4] = d;
+    site_result = (short)(0x4321 + cmd);
 }
 
 void cpu_run(unsigned short off);
@@ -220,6 +222,27 @@ static void test_flow(void)
           && h_args[3] == 0x4440 && h_args[4] == 0x5550,
           "trap args %x %x %x %x %x", h_args[0], h_args[1], h_args[2], h_args[3], h_args[4]);
     CHECK(rd16(0x24) == 0xd400 - 4, "sp after trap: %04x", rd16(0x24));
+
+    /* commands that set site_result return it in AX (as on DOS); others
+       leave AX alone */
+    {
+        static const int cmds[2] = { 2, 3 };
+        int k;
+
+        for (k = 0; k < 2; k++) {
+            begin();
+            emit(3, 0xe8, 0x01, 0x00); emit(1, 0x90); emit(1, 0x5b);
+            emit(4, 0x81, 0xeb, 0x03, 0x01);
+            set_reg(0, cmds[k]); emit(1, 0x50);             /* push ax */
+            emit(4, 0xff, 0x9f, 0x40, 0x00);                /* call far [bx+40] */
+            store_reg(0, 0x22);                             /* ax on return */
+            emit(3, 0x83, 0xc4, 0x02);                      /* add sp, 2 */
+            ds_base[0x40] = 0; ds_base[0x41] = 0; ds_base[0x42] = 0xff; ds_base[0x43] = 0xff;
+            finish();
+            CHECK(rd16(0x22) == (k == 0 ? 0x4321 + 2 : cmds[k]), "trap %d: ax %04x after",
+                  cmds[k], rd16(0x22));
+        }
+    }
 
     /* far call to code in the arena and retf imm */
     begin();

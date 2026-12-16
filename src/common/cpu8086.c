@@ -21,6 +21,7 @@
 
 extern unsigned char dos_image[];
 extern void site_handler(int cmd, unsigned a, int b, int c, int d);
+extern i16 site_result;
 
 #ifdef CPU_TEST_PORTS
 /* Tests only (tests/sound): in and out go to the test's own ports. */
@@ -378,9 +379,17 @@ static void far_call(struct cpu *c, u16 seg, u16 off)
     if (seg == CPU_TRAP_SEG) {
         u16 sp = c->r[SP], s = c->sr[SS];
 
-        site_handler((i16)rd16(c, s, sp), rd16(c, s, (u16)(sp + 2)),
+        int cmd = (i16)rd16(c, s, sp);
+
+        site_handler(cmd, rd16(c, s, (u16)(sp + 2)),
                      (i16)rd16(c, s, (u16)(sp + 4)), (i16)rd16(c, s, (u16)(sp + 6)),
                      (i16)rd16(c, s, (u16)(sp + 8)));
+        /* On DOS these commands end by storing site_result from AX, and
+           site_handler returns with it still there; room code uses it. */
+        switch (cmd) {
+        case 1: case 2: case 5: case 8: case 9: case 10: case 11:
+            c->r[AX] = (u16)site_result;
+        }
         return;
     }
     push(c, c->sr[CS]);

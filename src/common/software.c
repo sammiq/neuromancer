@@ -1083,7 +1083,7 @@ void run_script(int start)
                 fn += (pc[2] << 8) + pc[1];
                 (*(void (FAR *)())fn)();
 #else
-                cpu_run(DS_OFF(script_base) + (pc[2] << 8) + pc[1]);
+                script_call(script_base, (pc[2] << 8) + pc[1]);
 #endif
                 pc += 3;
                 break;
