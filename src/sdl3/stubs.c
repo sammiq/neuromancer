@@ -32,15 +32,7 @@ void hook_int24(void) { STUB(); }
 void unhook_int24(void) { STUB(); }
 void set_video_mode(int mode) { (void)mode; STUB(); }
 
-/* lowlevel.asm: text, mouse, scripts */
-void draw_text(int x, int y, char *s, char *font, int n)
-{
-    (void)x; (void)y; (void)s; (void)font; (void)n;
-    STUB();
-}
-void mouse_init(int kind) { (void)kind; STUB(); }
-void poll_mouse(void) { STUB(); }
-
+/* lowlevel.asm: scripts */
 unsigned char *script_cmp(unsigned char *op)
 {
     (void)op;
@@ -58,51 +50,6 @@ unsigned char *script_test(unsigned char *op)
 void plat_run_code(u16 off)
 {
     SDL_Log("stub: plat_run_code(%04X): no 8086 interpreter yet", off);
-}
-
-/* layers.asm and blit.asm: sprites and drawing */
-void layers_init(void) { STUB(); }
-void place_sprite(int n, int x, int y, struct sprite *s, int mode)
-{
-    (void)n; (void)x; (void)y; (void)s; (void)mode;
-    STUB();
-}
-void draw_sprite(int n, int dx, int dy, struct sprite *s)
-{
-    (void)n; (void)dx; (void)dy; (void)s;
-    STUB();
-}
-void draw_cursor(int a, int b, int c, int d, int e)
-{
-    (void)a; (void)b; (void)c; (void)d; (void)e;
-    STUB();
-}
-void flush_cursor(void) { STUB(); }
-void free_layer(int n) { (void)n; STUB(); }
-void show_layer(int n) { (void)n; STUB(); }
-void show_rect(int a, int b, int c, int d, int e)
-{
-    (void)a; (void)b; (void)c; (void)d; (void)e;
-    STUB();
-}
-void show_rect_pic(int a, int b, int c, int d)
-{
-    (void)a; (void)b; (void)c; (void)d;
-    STUB();
-}
-void scroll_up(struct sprite *s, int a, int b, int c, int d, int e)
-{
-    (void)s; (void)a; (void)b; (void)c; (void)d; (void)e;
-    STUB();
-}
-
-/* unpack.asm: the resource decompressor */
-void unpack_init(void) { STUB(); }
-int unpack_file(void *dst, i32 max)
-{
-    (void)dst; (void)max;
-    STUB();
-    return 0;
 }
 
 /* sound.asm */

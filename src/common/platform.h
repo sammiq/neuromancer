@@ -3,9 +3,11 @@
  * inside "#ifdef PLAT_DOS" blocks.  Never seen by the DOS build.
  *
  * Besides these, a port implements the routines that are hand-written
- * assembly on DOS (the .asm files in src/dos): drawing and layers, the resource
- * unpacker, sound, file reads and writes on a handle, the mouse, timers,
- * and the C functions kept in src/dos (setup_screen). */
+ * assembly on DOS (the .asm files in src/dos) and have no C version in
+ * src/common yet: sound, file reads and writes on a handle, the mouse,
+ * timers, and the C functions kept in src/dos (setup_screen).  Layers,
+ * drawing and the resource unpacker are in src/common (layers.c,
+ * unpack.c). */
 
 #ifndef PLATFORM_H
 #define PLATFORM_H
@@ -41,6 +43,16 @@ unsigned plat_shift_state(void);
  * the five words on the 8086 stack as its arguments. */
 #define PLAT_TRAP_SEG 0xFFFF
 void plat_run_code(u16 off);
+
+/* The screen: show the w x h area at x, y of pix (stride bytes a row), one
+ * byte a pixel, colours 0-15 (the standard 16 CGA/EGA/VGA colours).  The
+ * game composes its screen itself (layers.c) and calls this for each area
+ * it changes. */
+void plat_show(int x, int y, int w, int h, const unsigned char *pix, int stride);
+
+/* An 8x8 font, 256 characters of 8 bytes, a row a byte, the leftmost pixel
+ * in the top bit: on DOS the one in the PC's BIOS. */
+const unsigned char *plat_font8x8(void);
 
 /* Graphics: set up drawing for video_mode (the DOS build loads one of the
  * video drivers named in drv_names here) and point text_font and

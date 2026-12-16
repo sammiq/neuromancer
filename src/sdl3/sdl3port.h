@@ -14,6 +14,11 @@ void port_files_check(void);
 /* video.c */
 void port_video_init(void);
 void port_pump_events(void);
+void port_window_to_screen(float wx, float wy, int *x, int *y);
+
+/* input.c */
+union SDL_Event;
+void port_input_event(const union SDL_Event *e);
 
 /* stubs.c: report an unported routine, once per name */
 void port_stub(const char *name);

@@ -191,17 +191,35 @@ into an array with every DOS variable at its DOS address. The code is left
 out. That data is built into the executable, which is therefore for your
 own use only; `build/` is never committed.
 
-So far the port gets through start-up to the first menu: it reads the
-data files and its configuration, and opens a window. Drawing, input and
-sound, and the other routines that are assembly on DOS, are stubs
+So far the port starts up and draws the title screen and its first menu.
+The resource unpacker and the sprite layers, blitter and text drawing are
+C versions of the DOS assembly (`src/common/unpack.c`, `layers.c`); text
+uses SDL's built-in 8x8 font, as the BIOS font of a PC is not available.
+The keyboard works as the PC BIOS's did (scan code and ASCII
+for each key), and the mouse as the DOS mouse driver's, in the game's
+320x200 coordinates whatever the window's size. A new game starts and
+shows its first room; the room scripts, which come next, are not ported
+yet. Sound and the other routines that are assembly on DOS are stubs
 (`src/sdl3/stubs.c`) that report the first call to each.
+
+For testing, with `SDL_VIDEO_DRIVER=dummy` needing no display:
+
+- `NEURO_SHOT=screen.bmp` saves the screen after 3 seconds
+  (`NEURO_SHOT_MS`) and quits.
+- `NEURO_EVENTS` plays a list of timed events, as "MS:ACTION" separated by
+  ";": `move:X,Y` (window), `at:X,Y` (game screen), `click:B`, `down:B`,
+  `up:B` (left, right, middle), `key:NAME`, `shift:NAME` (SDL key names),
+  `shot:FILE`, `log` (the game's mouse position and buttons) and `quit`.
+  For example
+  `NEURO_EVENTS="1500:at:60,163;1900:click;3000:shot:menu.bmp;3100:quit"`.
+- `NEURO_WINDOW=WxH` sets the window's starting size.
 
 ## Status
 
 - **Portable base:** the game's C is in `src/common` and compiles for
   non-DOS targets.
-- **SDL3 port:** starts up to the first menu; drawing, input and sound
-  to come.
+- **SDL3 port:** draws, takes mouse and keyboard input, starts a new game
+  and shows the first room; room scripts and sound to come.
 - **DOS:** complete. All of the program's code and data are rebuilt from
   source, and the output matches the original exactly. Ongoing work is
   readability: better names, and the structure of the remaining content
